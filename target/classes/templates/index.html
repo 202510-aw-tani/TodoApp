@@ -89,7 +89,7 @@
             </form>
             <a th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
             <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post">
-              <button type="submit" onclick="return confirm('削除しますか？');">削除</button>
+              <button type="submit" onclick="return confirm('本当に削除しますか？');">削除</button>
             </form>
           </div>
         </td>
