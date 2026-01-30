@@ -4,23 +4,49 @@
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.example.todo.repository.TodoMapper">
-  <select id="findTodos" resultType="com.example.todo.entity.Todo">
-    SELECT id, creator, title, detail, status, priority, created_at
-    FROM todos
+  <resultMap id="TodoResultMap" type="com.example.todo.entity.Todo">
+    <id property="id" column="id" />
+    <result property="creator" column="creator" />
+    <result property="title" column="title" />
+    <result property="detail" column="detail" />
+    <result property="status" column="status" />
+    <result property="priority" column="priority" />
+    <result property="categoryId" column="category_id" />
+    <result property="createdAt" column="created_at" />
+    <association property="category" javaType="com.example.todo.entity.Category">
+      <id property="id" column="category_id" />
+      <result property="name" column="category_name" />
+      <result property="color" column="category_color" />
+    </association>
+  </resultMap>
+
+  <select id="findTodos" resultMap="TodoResultMap">
+    SELECT t.id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.created_at,
+           c.id AS category_id, c.name AS category_name, c.color AS category_color
+    FROM todos t
+    LEFT JOIN categories c ON t.category_id = c.id
     <where>
       <if test="keyword != null and keyword != ''">
-        LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+      </if>
+      <if test="categoryId != null">
+        AND t.category_id = #{categoryId}
       </if>
     </where>
     ORDER BY ${sort} ${direction}
   </select>
 
-  <select id="findTodosPaged" resultType="com.example.todo.entity.Todo">
-    SELECT id, creator, title, detail, status, priority, created_at
-    FROM todos
+  <select id="findTodosPaged" resultMap="TodoResultMap">
+    SELECT t.id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.created_at,
+           c.id AS category_id, c.name AS category_name, c.color AS category_color
+    FROM todos t
+    LEFT JOIN categories c ON t.category_id = c.id
     <where>
       <if test="keyword != null and keyword != ''">
-        LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+      </if>
+      <if test="categoryId != null">
+        AND t.category_id = #{categoryId}
       </if>
     </where>
     ORDER BY ${sort} ${direction}
@@ -29,23 +55,28 @@
 
   <select id="countByTitle" resultType="long">
     SELECT COUNT(*)
-    FROM todos
+    FROM todos t
     <where>
       <if test="keyword != null and keyword != ''">
-        LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+      </if>
+      <if test="categoryId != null">
+        AND t.category_id = #{categoryId}
       </if>
     </where>
   </select>
 
-  <select id="findById" parameterType="long" resultType="com.example.todo.entity.Todo">
-    SELECT id, creator, title, detail, status, priority, created_at
-    FROM todos
-    WHERE id = #{id}
+  <select id="findById" parameterType="long" resultMap="TodoResultMap">
+    SELECT t.id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.created_at,
+           c.id AS category_id, c.name AS category_name, c.color AS category_color
+    FROM todos t
+    LEFT JOIN categories c ON t.category_id = c.id
+    WHERE t.id = #{id}
   </select>
 
   <insert id="insert" parameterType="com.example.todo.entity.Todo" useGeneratedKeys="true" keyProperty="id">
-    INSERT INTO todos (creator, title, detail, status, priority, created_at)
-    VALUES (#{creator}, #{title}, #{detail}, #{status}, #{priority}, CURRENT_TIMESTAMP)
+    INSERT INTO todos (creator, title, detail, status, priority, category_id, created_at)
+    VALUES (#{creator}, #{title}, #{detail}, #{status}, #{priority}, #{categoryId}, CURRENT_TIMESTAMP)
   </insert>
 
   <update id="update" parameterType="com.example.todo.entity.Todo">
@@ -53,7 +84,8 @@
     SET creator = #{creator},
         title = #{title},
         detail = #{detail},
-        priority = #{priority}
+        priority = #{priority},
+        category_id = #{categoryId}
     WHERE id = #{id}
   </update>
 

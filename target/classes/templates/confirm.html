@@ -23,6 +23,15 @@
       <td th:text="${todoForm.title}"></td>
     </tr>
     <tr>
+      <th>カテゴリ</th>
+      <td>
+        <span th:if="${todoForm.categoryId == null}">未設定</span>
+        <span th:if="${todoForm.categoryId != null}"
+              th:each="c : ${categories}"
+              th:text="${c.id == todoForm.categoryId} ? ${c.name} : ''"></span>
+      </td>
+    </tr>
+    <tr>
       <th>詳細</th>
       <td th:text="${todoForm.detail}"></td>
     </tr>
@@ -44,6 +53,7 @@
       <input type="hidden" th:field="*{id}" />
       <input type="hidden" th:field="*{author}" />
       <input type="hidden" th:field="*{title}" />
+      <input type="hidden" th:field="*{categoryId}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
       <button type="submit">登録</button>
@@ -53,6 +63,7 @@
       <input type="hidden" th:field="*{id}" />
       <input type="hidden" th:field="*{author}" />
       <input type="hidden" th:field="*{title}" />
+      <input type="hidden" th:field="*{categoryId}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
       <button type="submit">修正</button>

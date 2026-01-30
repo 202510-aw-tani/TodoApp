@@ -10,17 +10,19 @@ import org.apache.ibatis.annotations.Param;
 public interface TodoMapper {
   List<Todo> findTodos(
       @Param("keyword") String keyword,
+      @Param("categoryId") Long categoryId,
       @Param("sort") String sort,
       @Param("direction") String direction);
 
   List<Todo> findTodosPaged(
       @Param("keyword") String keyword,
+      @Param("categoryId") Long categoryId,
       @Param("sort") String sort,
       @Param("direction") String direction,
       @Param("limit") int limit,
       @Param("offset") int offset);
 
-  long countByTitle(@Param("keyword") String keyword);
+  long countByTitle(@Param("keyword") String keyword, @Param("categoryId") Long categoryId);
 
   Todo findById(@Param("id") Long id);
 

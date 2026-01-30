@@ -3,6 +3,7 @@
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoPriority;
 import com.example.todo.form.TodoForm;
+import com.example.todo.service.CategoryService;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
@@ -24,9 +25,11 @@ import org.springframework.web.util.UriUtils;
 @RequestMapping
 public class TodoController {
   private final TodoService todoService;
+  private final CategoryService categoryService;
 
-  public TodoController(TodoService todoService) {
+  public TodoController(TodoService todoService, CategoryService categoryService) {
     this.todoService = todoService;
+    this.categoryService = categoryService;
   }
 
   @GetMapping("/")
@@ -37,11 +40,12 @@ public class TodoController {
   @GetMapping("/todos")
   public String list(
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
       @RequestParam(name = "page", required = false, defaultValue = "1") int page,
       Model model) {
-    Page<Todo> todoPage = todoService.findTodosPaged(keyword, sort, direction, page, 10);
+    Page<Todo> todoPage = todoService.findTodosPaged(keyword, categoryId, sort, direction, page, 10);
     List<Todo> todos = todoPage.getContent();
     model.addAttribute("todos", todos);
     model.addAttribute("page", todoPage);
@@ -54,8 +58,10 @@ public class TodoController {
     model.addAttribute("rangeStart", start);
     model.addAttribute("rangeEnd", end);
     model.addAttribute("keyword", keyword);
+    model.addAttribute("categoryId", categoryId);
     model.addAttribute("sort", sort);
     model.addAttribute("direction", direction);
+    model.addAttribute("categories", categoryService.findAll());
     return "index";
   }
 
@@ -66,6 +72,7 @@ public class TodoController {
     model.addAttribute("todoForm", form);
     model.addAttribute("isEdit", false);
     model.addAttribute("priorities", TodoPriority.values());
+    model.addAttribute("categories", categoryService.findAll());
     return "create";
   }
 
@@ -77,9 +84,11 @@ public class TodoController {
     if (bindingResult.hasErrors()) {
       model.addAttribute("isEdit", todoForm.getId() != null);
       model.addAttribute("priorities", TodoPriority.values());
+      model.addAttribute("categories", categoryService.findAll());
       return "create";
     }
     model.addAttribute("isEdit", todoForm.getId() != null);
+    model.addAttribute("categories", categoryService.findAll());
     return "confirm";
   }
 
@@ -87,6 +96,7 @@ public class TodoController {
   public String back(@ModelAttribute("todoForm") TodoForm todoForm, Model model) {
     model.addAttribute("isEdit", todoForm.getId() != null);
     model.addAttribute("priorities", TodoPriority.values());
+    model.addAttribute("categories", categoryService.findAll());
     return "create";
   }
 
@@ -99,6 +109,7 @@ public class TodoController {
     if (bindingResult.hasErrors()) {
       model.addAttribute("isEdit", todoForm.getId() != null);
       model.addAttribute("priorities", TodoPriority.values());
+      model.addAttribute("categories", categoryService.findAll());
       return "create";
     }
     Todo saved = todoService.save(toEntity(todoForm));
@@ -111,6 +122,7 @@ public class TodoController {
     return todoService.findById(id)
         .map(todo -> {
           model.addAttribute("todoForm", toForm(todo));
+          model.addAttribute("category", todo.getCategory());
           return "complete";
         })
         .orElse("redirect:/todos");
@@ -125,6 +137,7 @@ public class TodoController {
     model.addAttribute("todoForm", toForm(todo));
     model.addAttribute("isEdit", true);
     model.addAttribute("priorities", TodoPriority.values());
+    model.addAttribute("categories", categoryService.findAll());
     return "create";
   }
 
@@ -138,18 +151,22 @@ public class TodoController {
   public String cycleStatus(
       @PathVariable("id") Long id,
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction) {
     todoService.cycleStatus(id);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, sort, direction);
+    String query = buildQuery(keyword, categoryId, sort, direction);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
-  private String buildQuery(String keyword, String sort, String direction) {
+  private String buildQuery(String keyword, Long categoryId, String sort, String direction) {
     StringBuilder builder = new StringBuilder();
     if (keyword != null && !keyword.isBlank()) {
       appendQuery(builder, "keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
+    }
+    if (categoryId != null) {
+      appendQuery(builder, "categoryId", String.valueOf(categoryId));
     }
     if (sort != null && !sort.isBlank()) {
       appendQuery(builder, "sort", UriUtils.encodeQueryParam(sort, StandardCharsets.UTF_8));
@@ -174,6 +191,7 @@ public class TodoController {
     form.setTitle(todo.getTitle());
     form.setDetail(todo.getDetail());
     form.setPriority(todo.getPriority() == null ? null : todo.getPriority().name());
+    form.setCategoryId(todo.getCategoryId());
     return form;
   }
 
@@ -184,6 +202,7 @@ public class TodoController {
     todo.setTitle(form.getTitle());
     todo.setDetail(form.getDetail());
     todo.setPriority(TodoPriority.from(form.getPriority()));
+    todo.setCategoryId(form.getCategoryId());
     return todo;
   }
 }

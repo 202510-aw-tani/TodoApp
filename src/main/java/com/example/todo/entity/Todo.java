@@ -9,6 +9,8 @@ public class Todo {
   private String detail;
   private TodoStatus status;
   private TodoPriority priority;
+  private Long categoryId;
+  private Category category;
   private LocalDateTime createdAt;
 
   public boolean isCompleted() {
@@ -61,6 +63,22 @@ public class Todo {
 
   public void setPriority(TodoPriority priority) {
     this.priority = priority;
+  }
+
+  public Long getCategoryId() {
+    return categoryId;
+  }
+
+  public void setCategoryId(Long categoryId) {
+    this.categoryId = categoryId;
+  }
+
+  public Category getCategory() {
+    return category;
+  }
+
+  public void setCategory(Category category) {
+    this.category = category;
   }
 
   public LocalDateTime getCreatedAt() {

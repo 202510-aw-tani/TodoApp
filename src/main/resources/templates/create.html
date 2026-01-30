@@ -31,6 +31,15 @@
         </td>
       </tr>
       <tr>
+        <th>カテゴリ</th>
+        <td>
+          <select th:field="*{categoryId}">
+            <option value="">選択してください</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+          </select>
+        </td>
+      </tr>
+      <tr>
         <th>詳細</th>
         <td>
           <textarea rows="5" cols="40" th:field="*{detail}"></textarea>
