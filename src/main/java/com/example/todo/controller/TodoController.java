@@ -1,6 +1,7 @@
 ﻿package com.example.todo.controller;
 
 import com.example.todo.entity.Todo;
+import com.example.todo.form.TodoForm;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -45,38 +46,41 @@ public class TodoController {
 
   @GetMapping("/todos/new")
   public String createForm(Model model) {
-    model.addAttribute("todo", new Todo());
+    model.addAttribute("todoForm", new TodoForm());
     model.addAttribute("isEdit", false);
     return "create";
   }
 
   @PostMapping("/todos/confirm")
-  public String confirm(@Valid @ModelAttribute("todo") Todo todo, BindingResult bindingResult, Model model) {
+  public String confirm(
+      @Valid @ModelAttribute("todoForm") TodoForm todoForm,
+      BindingResult bindingResult,
+      Model model) {
     if (bindingResult.hasErrors()) {
-      model.addAttribute("isEdit", todo.getId() != null);
+      model.addAttribute("isEdit", todoForm.getId() != null);
       return "create";
     }
-    model.addAttribute("isEdit", todo.getId() != null);
+    model.addAttribute("isEdit", todoForm.getId() != null);
     return "confirm";
   }
 
   @PostMapping("/todos/back")
-  public String back(@ModelAttribute("todo") Todo todo, Model model) {
-    model.addAttribute("isEdit", todo.getId() != null);
+  public String back(@ModelAttribute("todoForm") TodoForm todoForm, Model model) {
+    model.addAttribute("isEdit", todoForm.getId() != null);
     return "create";
   }
 
   @PostMapping("/todos/complete")
   public String complete(
-      @Valid @ModelAttribute("todo") Todo todo,
+      @Valid @ModelAttribute("todoForm") TodoForm todoForm,
       BindingResult bindingResult,
       RedirectAttributes redirectAttributes,
       Model model) {
     if (bindingResult.hasErrors()) {
-      model.addAttribute("isEdit", todo.getId() != null);
+      model.addAttribute("isEdit", todoForm.getId() != null);
       return "create";
     }
-    Todo saved = todoService.save(todo);
+    Todo saved = todoService.save(toEntity(todoForm));
     redirectAttributes.addAttribute("id", saved.getId());
     return "redirect:/todos/complete";
   }
@@ -85,7 +89,7 @@ public class TodoController {
   public String completeView(@RequestParam("id") Long id, Model model) {
     return todoService.findById(id)
         .map(todo -> {
-          model.addAttribute("todo", todo);
+          model.addAttribute("todoForm", toForm(todo));
           return "complete";
         })
         .orElse("redirect:/todos");
@@ -97,7 +101,7 @@ public class TodoController {
     if (todo == null) {
       return "redirect:/todos";
     }
-    model.addAttribute("todo", todo);
+    model.addAttribute("todoForm", toForm(todo));
     model.addAttribute("isEdit", true);
     return "create";
   }
@@ -106,5 +110,23 @@ public class TodoController {
   public String delete(@PathVariable("id") Long id) {
     todoService.deleteById(id);
     return "redirect:/todos";
+  }
+
+  private TodoForm toForm(Todo todo) {
+    TodoForm form = new TodoForm();
+    form.setId(todo.getId());
+    form.setAuthor(todo.getCreator());
+    form.setTitle(todo.getTitle());
+    form.setDetail(todo.getDetail());
+    return form;
+  }
+
+  private Todo toEntity(TodoForm form) {
+    Todo todo = new Todo();
+    todo.setId(form.getId());
+    todo.setCreator(form.getAuthor());
+    todo.setTitle(form.getTitle());
+    todo.setDetail(form.getDetail());
+    return todo;
   }
 }

@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>登録完了</title>
+  <style>
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; }
+  </style>
+</head>
+<body>
+  <h1>登録完了</h1>
+  <p>上記で登録しました。</p>
+
+  <table>
+    <tr>
+      <th>登録者</th>
+      <td th:text="${todoForm.author}"></td>
+    </tr>
+    <tr>
+      <th>タイトル</th>
+      <td th:text="${todoForm.title}"></td>
+    </tr>
+    <tr>
+      <th>詳細</th>
+      <td th:text="${todoForm.detail}"></td>
+    </tr>
+  </table>
+
+  <p><a th:href="@{/todos}">一覧へ</a></p>
+</body>
+</html>

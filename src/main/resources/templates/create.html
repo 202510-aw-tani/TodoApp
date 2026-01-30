@@ -13,14 +13,14 @@
 <body>
   <h1 th:text="${isEdit} ? 'ToDo編集' : 'ToDo登録'"></h1>
 
-  <form th:action="@{/todos/confirm}" th:object="${todo}" method="post">
+  <form th:action="@{/todos/confirm}" th:object="${todoForm}" method="post">
     <input type="hidden" th:field="*{id}" />
     <table>
       <tr>
         <th>登録者</th>
         <td>
-          <input type="text" th:field="*{creator}" />
-          <div class="error" th:if="${#fields.hasErrors('creator')}" th:errors="*{creator}"></div>
+          <input type="text" th:field="*{author}" />
+          <div class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
         </td>
       </tr>
       <tr>

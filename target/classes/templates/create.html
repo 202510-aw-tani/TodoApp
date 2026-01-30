@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${isEdit} ? 'ToDo編集' : 'ToDo登録'"></title>
+  <style>
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; }
+    .error { color: #c00; font-size: 0.9em; }
+    .actions { margin-top: 12px; display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <h1 th:text="${isEdit} ? 'ToDo編集' : 'ToDo登録'"></h1>
+
+  <form th:action="@{/todos/confirm}" th:object="${todoForm}" method="post">
+    <input type="hidden" th:field="*{id}" />
+    <table>
+      <tr>
+        <th>登録者</th>
+        <td>
+          <input type="text" th:field="*{author}" />
+          <div class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+        </td>
+      </tr>
+      <tr>
+        <th>タイトル</th>
+        <td>
+          <input type="text" th:field="*{title}" />
+          <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+        </td>
+      </tr>
+      <tr>
+        <th>詳細</th>
+        <td>
+          <textarea rows="5" cols="40" th:field="*{detail}"></textarea>
+          <div class="error" th:if="${#fields.hasErrors('detail')}" th:errors="*{detail}"></div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="actions">
+      <button type="submit">確認</button>
+      <a th:href="@{/todos}">戻る</a>
+    </div>
+  </form>
+</body>
+</html>
