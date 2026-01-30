@@ -1,0 +1,75 @@
+﻿ToDoアプリ 仕様書・設計書
+
+1. システム概要
+- アプリケーション名: ToDoアプリ
+- 目的・概要:
+  - ToDoの登録・一覧表示・確認・完了を行う最小構成のWebアプリ
+  - 登録時は確認画面を挟み、完了画面で登録内容を表示
+- 使用技術:
+  - 言語: Java 17
+  - フレームワーク: Spring Boot 3
+  - ビルド: Maven
+  - DB: H2（メモリ）
+  - UI: Thymeleaf
+
+2. 画面一覧
+| 画面名 | URL | 概要 |
+| --- | --- | --- |
+| 一覧画面 | /todos | ToDo一覧を表示。新規登録へ遷移可能。 |
+| 登録画面 | /todos/new | ToDoの入力フォーム。必須項目のバリデーションあり。 |
+| 確認画面 | /todos/confirm | 入力内容の確認。登録/修正が可能。 |
+| 完了画面 | /todos/complete | 登録完了の表示。一覧へ戻る導線あり。 |
+
+3. 画面遷移図（テキスト）
+一覧 → 登録 → 確認 → 完了 → 一覧
+- 戻る操作:
+  - 登録 → 一覧
+  - 確認 → 登録（入力保持）
+- 二重登録防止:
+  - PRG（Post/Redirect/Get）で完了画面へ遷移
+
+4. データベース設計
+- テーブル名: todos
+- 主キー: id
+
+| カラム名 | 型 | 制約 |
+| --- | --- | --- |
+| id | BIGINT | PK, AUTO INCREMENT |
+| creator | VARCHAR(100) | NOT NULL |
+| title | VARCHAR(200) | NOT NULL |
+| detail | VARCHAR(1000) | NULL |
+| created_at | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP |
+
+5. 機能一覧
+- 一覧画面 (/todos)
+  - ToDoの一覧をテーブル表示
+  - 表示項目: No（連番）, タイトル, 登録者, 作成日
+  - データがない場合「データはありません」
+  - 新規登録ボタンで /todos/new へ遷移
+
+- 登録画面 (/todos/new)
+  - 入力項目: 登録者（必須）, タイトル（必須）, 詳細（任意）
+  - テーブルレイアウトで表示
+  - バリデーションエラー時は同画面にエラー表示
+  - 確認ボタンで /todos/confirm へ遷移
+  - 戻るボタンで /todos へ遷移
+
+- 確認画面 (/todos/confirm)
+  - 表示項目: 登録者, タイトル, 詳細
+  - メッセージ: 「上記で登録して良いですか？」
+  - 登録ボタンでDB保存 → /todos/complete（PRG）
+  - 修正ボタンで /todos/new に戻る（入力保持）
+
+- 完了画面 (/todos/complete)
+  - 表示項目: 登録者, タイトル, 詳細
+  - メッセージ: 「上記で登録しました。」
+  - 一覧へリンクで /todos に戻る
+
+補足
+- バリデーション例（DTO/Entity）:
+  - 登録者: @NotBlank, @Size(max=100)
+  - タイトル: @NotBlank, @Size(max=200)
+  - 詳細: @Size(max=1000)
+- 命名規則（参考）:
+  - クラス: TodoController, TodoService, TodoRepository, TodoEntity, TodoForm
+  - メソッド: getTodos, getTodo, createTodo, updateTodo, deleteTodo
