@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>ToDo一覧</title>
+  <style>
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; }
+    .actions { display: flex; gap: 8px; }
+    .toolbar { margin: 12px 0; display: flex; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <h1>ToDo一覧</h1>
+
+  <form method="get" th:action="@{/todos}" class="toolbar">
+    <input type="text" name="keyword" placeholder="検索(登録者/タイトル)" th:value="${keyword}" />
+    <select name="sort">
+      <option value="createdAt" th:selected="${sort == 'createdAt'}">作成日</option>
+      <option value="title" th:selected="${sort == 'title'}">タイトル</option>
+      <option value="creator" th:selected="${sort == 'creator'}">登録者</option>
+    </select>
+    <select name="direction">
+      <option value="desc" th:selected="${direction == 'desc'}">降順</option>
+      <option value="asc" th:selected="${direction == 'asc'}">昇順</option>
+    </select>
+    <button type="submit">検索</button>
+    <a th:href="@{/todos/new}">新規登録</a>
+  </form>
+
+  <div th:if="${#lists.isEmpty(todos)}">データはありません</div>
+
+  <table th:if="${!#lists.isEmpty(todos)}">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>タイトル</th>
+        <th>登録者</th>
+        <th>作成日</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="todo, stat : ${todos}">
+        <td th:text="${stat.index + 1}"></td>
+        <td th:text="${todo.title}"></td>
+        <td th:text="${todo.creator}"></td>
+        <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+        <td>
+          <div class="actions">
+            <a th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
+            <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post">
+              <button type="submit" onclick="return confirm('削除しますか？');">削除</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
