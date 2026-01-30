@@ -12,6 +12,9 @@
     .badge.complete { background: #2f8f2f; }
     .badge.progress { background: #1f6feb; }
     .badge.hold { background: #b7791f; }
+    .badge.priority-high { background: #c53030; }
+    .badge.priority-medium { background: #d69e2e; }
+    .badge.priority-low { background: #2f8f2f; }
     .completed-row { background: #f0f0f0; }
     .meta { margin: 8px 0; color: #555; }
     .pagination { margin: 12px 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -52,6 +55,16 @@
         <th>
           <a th:href="@{/todos(
                 keyword=${keyword},
+                sort='priority',
+                direction=${(sort == 'priority' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            優先度
+            <span th:if="${sort == 'priority'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
                 sort='createdAt',
                 direction=${(sort == 'createdAt' and direction == 'asc') ? 'desc' : 'asc'}
               )}">
@@ -77,6 +90,11 @@
         <td th:text="${stat.index + 1}"></td>
         <td th:text="${todo.title}"></td>
         <td th:text="${todo.creator}"></td>
+        <td>
+          <span class="badge priority-high" th:if="${todo.priority != null and todo.priority.name() == 'HIGH'}">最優先</span>
+          <span class="badge priority-medium" th:if="${todo.priority != null and todo.priority.name() == 'MEDIUM'}">優先</span>
+          <span class="badge priority-low" th:unless="${todo.priority != null and (todo.priority.name() == 'HIGH' or todo.priority.name() == 'MEDIUM')}">普通</span>
+        </td>
         <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
         <td>
           <span class="badge complete" th:if="${todo.status != null and todo.status.name() == 'COMPLETE'}">完了</span>

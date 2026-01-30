@@ -1,6 +1,7 @@
 ﻿package com.example.todo.service;
 
 import com.example.todo.entity.Todo;
+import com.example.todo.entity.TodoPriority;
 import com.example.todo.entity.TodoStatus;
 import com.example.todo.repository.TodoMapper;
 import java.util.List;
@@ -53,8 +54,19 @@ public class TodoService {
       if (todo.getStatus() == null) {
         todo.setStatus(TodoStatus.IN_PROGRESS);
       }
+      if (todo.getPriority() == null) {
+        todo.setPriority(TodoPriority.LOW);
+      }
       todoMapper.insert(todo);
       return todo;
+    }
+    if (todo.getPriority() == null) {
+      Todo existing = todoMapper.findById(todo.getId());
+      if (existing != null && existing.getPriority() != null) {
+        todo.setPriority(existing.getPriority());
+      } else {
+        todo.setPriority(TodoPriority.LOW);
+      }
     }
     todoMapper.update(todo);
     return todoMapper.findById(todo.getId());
@@ -100,6 +112,9 @@ public class TodoService {
     }
     if ("status".equalsIgnoreCase(sortField)) {
       return "status";
+    }
+    if ("priority".equalsIgnoreCase(sortField)) {
+      return "priority";
     }
     if ("createdAt".equalsIgnoreCase(sortField)) {
       return "created_at";

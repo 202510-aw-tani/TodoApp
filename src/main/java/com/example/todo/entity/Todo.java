@@ -8,6 +8,7 @@ public class Todo {
   private String title;
   private String detail;
   private TodoStatus status;
+  private TodoPriority priority;
   private LocalDateTime createdAt;
 
   public boolean isCompleted() {
@@ -52,6 +53,14 @@ public class Todo {
 
   public void setStatus(TodoStatus status) {
     this.status = status;
+  }
+
+  public TodoPriority getPriority() {
+    return priority;
+  }
+
+  public void setPriority(TodoPriority priority) {
+    this.priority = priority;
   }
 
   public LocalDateTime getCreatedAt() {

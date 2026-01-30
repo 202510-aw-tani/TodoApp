@@ -1,6 +1,7 @@
 ﻿package com.example.todo.controller;
 
 import com.example.todo.entity.Todo;
+import com.example.todo.entity.TodoPriority;
 import com.example.todo.form.TodoForm;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
@@ -60,8 +61,11 @@ public class TodoController {
 
   @GetMapping("/todos/new")
   public String createForm(Model model) {
-    model.addAttribute("todoForm", new TodoForm());
+    TodoForm form = new TodoForm();
+    form.setPriority(TodoPriority.LOW.name());
+    model.addAttribute("todoForm", form);
     model.addAttribute("isEdit", false);
+    model.addAttribute("priorities", TodoPriority.values());
     return "create";
   }
 
@@ -72,6 +76,7 @@ public class TodoController {
       Model model) {
     if (bindingResult.hasErrors()) {
       model.addAttribute("isEdit", todoForm.getId() != null);
+      model.addAttribute("priorities", TodoPriority.values());
       return "create";
     }
     model.addAttribute("isEdit", todoForm.getId() != null);
@@ -81,6 +86,7 @@ public class TodoController {
   @PostMapping("/todos/back")
   public String back(@ModelAttribute("todoForm") TodoForm todoForm, Model model) {
     model.addAttribute("isEdit", todoForm.getId() != null);
+    model.addAttribute("priorities", TodoPriority.values());
     return "create";
   }
 
@@ -92,6 +98,7 @@ public class TodoController {
       Model model) {
     if (bindingResult.hasErrors()) {
       model.addAttribute("isEdit", todoForm.getId() != null);
+      model.addAttribute("priorities", TodoPriority.values());
       return "create";
     }
     Todo saved = todoService.save(toEntity(todoForm));
@@ -117,6 +124,7 @@ public class TodoController {
     }
     model.addAttribute("todoForm", toForm(todo));
     model.addAttribute("isEdit", true);
+    model.addAttribute("priorities", TodoPriority.values());
     return "create";
   }
 
@@ -165,6 +173,7 @@ public class TodoController {
     form.setAuthor(todo.getCreator());
     form.setTitle(todo.getTitle());
     form.setDetail(todo.getDetail());
+    form.setPriority(todo.getPriority() == null ? null : todo.getPriority().name());
     return form;
   }
 
@@ -174,6 +183,7 @@ public class TodoController {
     todo.setCreator(form.getAuthor());
     todo.setTitle(form.getTitle());
     todo.setDetail(form.getDetail());
+    todo.setPriority(TodoPriority.from(form.getPriority()));
     return todo;
   }
 }

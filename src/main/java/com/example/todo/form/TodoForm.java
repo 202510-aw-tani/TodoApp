@@ -16,6 +16,7 @@ public class TodoForm {
 
   @Size(max = 500, message = "詳細は500文字以内で入力してください")
   private String detail;
+  private String priority;
 
   public Long getId() {
     return id;
@@ -47,5 +48,13 @@ public class TodoForm {
 
   public void setDetail(String detail) {
     this.detail = detail;
+  }
+
+  public String getPriority() {
+    return priority;
+  }
+
+  public void setPriority(String priority) {
+    this.priority = priority;
   }
 }

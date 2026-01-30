@@ -5,7 +5,7 @@
 
 <mapper namespace="com.example.todo.repository.TodoMapper">
   <select id="findTodos" resultType="com.example.todo.entity.Todo">
-    SELECT id, creator, title, detail, status, created_at
+    SELECT id, creator, title, detail, status, priority, created_at
     FROM todos
     <where>
       <if test="keyword != null and keyword != ''">
@@ -16,7 +16,7 @@
   </select>
 
   <select id="findTodosPaged" resultType="com.example.todo.entity.Todo">
-    SELECT id, creator, title, detail, status, created_at
+    SELECT id, creator, title, detail, status, priority, created_at
     FROM todos
     <where>
       <if test="keyword != null and keyword != ''">
@@ -38,21 +38,22 @@
   </select>
 
   <select id="findById" parameterType="long" resultType="com.example.todo.entity.Todo">
-    SELECT id, creator, title, detail, status, created_at
+    SELECT id, creator, title, detail, status, priority, created_at
     FROM todos
     WHERE id = #{id}
   </select>
 
   <insert id="insert" parameterType="com.example.todo.entity.Todo" useGeneratedKeys="true" keyProperty="id">
-    INSERT INTO todos (creator, title, detail, status, created_at)
-    VALUES (#{creator}, #{title}, #{detail}, #{status}, CURRENT_TIMESTAMP)
+    INSERT INTO todos (creator, title, detail, status, priority, created_at)
+    VALUES (#{creator}, #{title}, #{detail}, #{status}, #{priority}, CURRENT_TIMESTAMP)
   </insert>
 
   <update id="update" parameterType="com.example.todo.entity.Todo">
     UPDATE todos
     SET creator = #{creator},
         title = #{title},
-        detail = #{detail}
+        detail = #{detail},
+        priority = #{priority}
     WHERE id = #{id}
   </update>
 

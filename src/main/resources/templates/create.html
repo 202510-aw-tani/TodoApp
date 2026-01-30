@@ -37,6 +37,15 @@
           <div class="error" th:if="${#fields.hasErrors('detail')}" th:errors="*{detail}"></div>
         </td>
       </tr>
+      <tr>
+        <th>優先度</th>
+        <td>
+          <select th:field="*{priority}">
+            <option value="" th:selected="${todoForm.priority == null}">選択してください</option>
+            <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.label}"></option>
+          </select>
+        </td>
+      </tr>
     </table>
 
     <div class="actions">
