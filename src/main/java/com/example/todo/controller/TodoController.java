@@ -8,7 +8,10 @@ import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +22,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
@@ -145,6 +151,37 @@ public class TodoController {
     return "create";
   }
 
+  @GetMapping("/todos/csv")
+  public ResponseEntity<byte[]> exportCsv(
+      @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "categoryId", required = false) Long categoryId,
+      @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
+      @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction) {
+    List<Todo> todos = todoService.findTodos(keyword, categoryId, sort, direction);
+    DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    StringBuilder builder = new StringBuilder();
+    builder.append("\uFEFF");
+    builder.append("ID,タイトル,登録者,ステータス,作成日\n");
+    for (Todo todo : todos) {
+      builder.append(csv(todo.getId()))
+          .append(',')
+          .append(csv(todo.getTitle()))
+          .append(',')
+          .append(csv(todo.getCreator()))
+          .append(',')
+          .append(csv(todo.getStatus() == null ? "" : todo.getStatus().name()))
+          .append(',')
+          .append(csv(formatDate(todo.getCreatedAt(), dateTimeFormatter)))
+          .append('\n');
+    }
+    String filename = "todo_" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
+    byte[] bytes = builder.toString().getBytes(StandardCharsets.UTF_8);
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+        .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+        .body(bytes);
+  }
+
   @PostMapping("/todos/{id}/delete")
   public String delete(@PathVariable("id") Long id) {
     todoService.deleteById(id);
@@ -208,6 +245,25 @@ public class TodoController {
       builder.append("&");
     }
     builder.append(key).append("=").append(value);
+  }
+
+  private String formatDate(LocalDateTime dateTime, DateTimeFormatter formatter) {
+    if (dateTime == null) {
+      return "";
+    }
+    return formatter.format(dateTime);
+  }
+
+  private String csv(Object value) {
+    if (value == null) {
+      return "";
+    }
+    String text = String.valueOf(value);
+    String escaped = text.replace("\"", "\"\"");
+    if (escaped.contains(",") || escaped.contains("\n") || escaped.contains("\r")) {
+      return "\"" + escaped + "\"";
+    }
+    return escaped;
   }
 
   private TodoForm toForm(Todo todo) {
