@@ -32,6 +32,10 @@
       </td>
     </tr>
     <tr>
+      <th>期限日</th>
+      <td th:text="${todoForm.deadline != null ? #temporals.format(todoForm.deadline, 'yyyy-MM-dd') : '未設定'}"></td>
+    </tr>
+    <tr>
       <th>詳細</th>
       <td th:text="${todoForm.detail}"></td>
     </tr>
@@ -54,6 +58,7 @@
       <input type="hidden" th:field="*{author}" />
       <input type="hidden" th:field="*{title}" />
       <input type="hidden" th:field="*{categoryId}" />
+      <input type="hidden" th:field="*{deadline}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
       <button type="submit">登録</button>
@@ -64,6 +69,7 @@
       <input type="hidden" th:field="*{author}" />
       <input type="hidden" th:field="*{title}" />
       <input type="hidden" th:field="*{categoryId}" />
+      <input type="hidden" th:field="*{deadline}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
       <button type="submit">修正</button>

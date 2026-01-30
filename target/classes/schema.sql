@@ -6,6 +6,7 @@
   status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
   priority VARCHAR(20) NOT NULL DEFAULT 'LOW',
   category_id BIGINT,
+  deadline DATE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

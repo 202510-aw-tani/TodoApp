@@ -1,6 +1,7 @@
 ﻿package com.example.todo.entity;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 public class Todo {
   private Long id;
@@ -11,6 +12,7 @@ public class Todo {
   private TodoPriority priority;
   private Long categoryId;
   private Category category;
+  private LocalDate deadline;
   private LocalDateTime createdAt;
 
   public boolean isCompleted() {
@@ -79,6 +81,14 @@ public class Todo {
 
   public void setCategory(Category category) {
     this.category = category;
+  }
+
+  public LocalDate getDeadline() {
+    return deadline;
+  }
+
+  public void setDeadline(LocalDate deadline) {
+    this.deadline = deadline;
   }
 
   public LocalDateTime getCreatedAt() {

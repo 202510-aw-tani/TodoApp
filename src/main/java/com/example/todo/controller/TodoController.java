@@ -7,6 +7,7 @@ import com.example.todo.service.CategoryService;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -57,6 +58,9 @@ public class TodoController {
     long end = total == 0 ? 0 : start + todos.size() - 1;
     model.addAttribute("rangeStart", start);
     model.addAttribute("rangeEnd", end);
+    LocalDate today = LocalDate.now();
+    model.addAttribute("today", today);
+    model.addAttribute("warningDate", today.plusDays(3));
     model.addAttribute("keyword", keyword);
     model.addAttribute("categoryId", categoryId);
     model.addAttribute("sort", sort);
@@ -192,6 +196,7 @@ public class TodoController {
     form.setDetail(todo.getDetail());
     form.setPriority(todo.getPriority() == null ? null : todo.getPriority().name());
     form.setCategoryId(todo.getCategoryId());
+    form.setDeadline(todo.getDeadline());
     return form;
   }
 
@@ -203,6 +208,7 @@ public class TodoController {
     todo.setDetail(form.getDetail());
     todo.setPriority(TodoPriority.from(form.getPriority()));
     todo.setCategoryId(form.getCategoryId());
+    todo.setDeadline(form.getDeadline());
     return todo;
   }
 }

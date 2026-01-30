@@ -16,6 +16,8 @@
     .badge.priority-medium { background: #d69e2e; }
     .badge.priority-low { background: #2f8f2f; }
     .completed-row { background: #f0f0f0; }
+    .overdue { background: #ffe5e5; }
+    .warning { background: #fff7d6; }
     .meta { margin: 8px 0; color: #555; }
     .pagination { margin: 12px 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .pagination a, .pagination span { padding: 4px 8px; border: 1px solid #ccc; text-decoration: none; color: #333; }
@@ -74,6 +76,17 @@
           <a th:href="@{/todos(
                 keyword=${keyword},
                 categoryId=${categoryId},
+                sort='deadline',
+                direction=${(sort == 'deadline' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            期限日
+            <span th:if="${sort == 'deadline'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
+                categoryId=${categoryId},
                 sort='createdAt',
                 direction=${(sort == 'createdAt' and direction == 'asc') ? 'desc' : 'asc'}
               )}">
@@ -96,7 +109,12 @@
       </tr>
     </thead>
     <tbody>
-      <tr th:each="todo, stat : ${todos}" th:classappend="${todo.completed} ? 'completed-row' : ''">
+      <tr th:each="todo, stat : ${todos}"
+          th:classappend="${
+            (todo.completed ? ' completed-row' : '') +
+            (todo.deadline != null and todo.deadline.isBefore(today) ? ' overdue' : '') +
+            (todo.deadline != null and !todo.deadline.isBefore(today) and !todo.deadline.isAfter(warningDate) ? ' warning' : '')
+          }">
         <td th:text="${stat.index + 1}"></td>
         <td th:text="${todo.title}"></td>
         <td th:text="${todo.creator}"></td>
@@ -112,6 +130,7 @@
           <span class="badge priority-medium" th:if="${todo.priority != null and todo.priority.name() == 'MEDIUM'}">優先</span>
           <span class="badge priority-low" th:unless="${todo.priority != null and (todo.priority.name() == 'HIGH' or todo.priority.name() == 'MEDIUM')}">普通</span>
         </td>
+        <td th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy-MM-dd') : '-'}"></td>
         <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
         <td>
           <span class="badge complete" th:if="${todo.status != null and todo.status.name() == 'COMPLETE'}">完了</span>

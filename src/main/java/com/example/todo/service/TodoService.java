@@ -120,6 +120,9 @@ public class TodoService {
     if ("priority".equalsIgnoreCase(sortField)) {
       return "priority";
     }
+    if ("deadline".equalsIgnoreCase(sortField)) {
+      return "deadline";
+    }
     if ("createdAt".equalsIgnoreCase(sortField)) {
       return "created_at";
     }

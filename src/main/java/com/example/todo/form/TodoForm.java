@@ -2,6 +2,7 @@
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 public class TodoForm {
   private Long id;
@@ -18,6 +19,7 @@ public class TodoForm {
   private String detail;
   private String priority;
   private Long categoryId;
+  private LocalDate deadline;
 
   public Long getId() {
     return id;
@@ -65,5 +67,13 @@ public class TodoForm {
 
   public void setCategoryId(Long categoryId) {
     this.categoryId = categoryId;
+  }
+
+  public LocalDate getDeadline() {
+    return deadline;
+  }
+
+  public void setDeadline(LocalDate deadline) {
+    this.deadline = deadline;
   }
 }
