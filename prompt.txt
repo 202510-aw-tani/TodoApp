@@ -1,0 +1,63 @@
+﻿あなたは熟練のJava/Spring Bootエンジニアです。以下の要件でToDoアプリの最小構成プロジェクトを新規作成してください。
+
+【前提】
+- 言語: Java 17
+- フレームワーク: Spring Boot 3
+- ビルド: Maven
+- DB: H2 (メモリ)
+- UIあり（Thymeleaf想定）
+
+【実装要件】
+1) CRUD機能
+- 作成・一覧・詳細・更新・削除
+- バリデーション（必須/文字数）
+- エラー時は同一画面にエラーメッセージ表示
+
+2) 依存関係（Maven）
+- Spring Web
+- Spring Data JPA
+- Thymeleaf
+- H2 Database
+- Validation
+- Spring Boot DevTools（任意）
+
+3) 推奨ディレクトリ構成（例）
+- src/main/java/<base-package>/
+  - controller/
+  - service/
+  - repository/
+  - entity/
+  - dto/（必要なら）
+  - config/（必要なら）
+- src/main/resources/
+  - templates/
+    - todo/
+      - list.html
+      - detail.html
+      - form.html
+  - static/（必要なら）
+  - application.properties
+
+4) 命名規則
+- クラス: UpperCamelCase（例: TodoController, TodoService, TodoRepository, TodoEntity）
+- メソッド: lowerCamelCase（例: getTodos, getTodo, createTodo, updateTodo, deleteTodo）
+- URL: /todos, /todos/{id}
+
+5) 画面と遷移
+- /todos : 一覧
+- /todos/new : 新規作成フォーム
+- /todos/{id} : 詳細
+- /todos/{id}/edit : 編集フォーム
+
+6) その他
+- H2コンソール有効化
+- application.propertiesに必要設定
+
+【出力】
+- 依存関係のpom.xml
+- 主要クラスとメソッドの雛形
+- entity / repository / service / controller / template の最小実装
+- application.properties
+- 画面テンプレート3つ（list/detail/form）
+
+不足情報があれば最初に質問し、なければすぐ実装を提示してください。
