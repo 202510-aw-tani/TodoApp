@@ -1,45 +1,17 @@
 ﻿package com.example.todo.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "todos")
 public class Todo {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-
-  @NotBlank(message = "登録者は必須です")
-  @Size(max = 100, message = "登録者は100文字以内で入力してください")
-  @Column(nullable = false, length = 100)
   private String creator;
-
-  @NotBlank(message = "タイトルは必須です")
-  @Size(max = 200, message = "タイトルは200文字以内で入力してください")
-  @Column(nullable = false, length = 200)
   private String title;
-
-  @Size(max = 1000, message = "詳細は1000文字以内で入力してください")
-  @Column(length = 1000)
   private String detail;
-
-  @Column(name = "created_at", nullable = false)
+  private TodoStatus status;
   private LocalDateTime createdAt;
 
-  @PrePersist
-  public void onCreate() {
-    if (createdAt == null) {
-      createdAt = LocalDateTime.now();
-    }
+  public boolean isCompleted() {
+    return status == TodoStatus.COMPLETE;
   }
 
   public Long getId() {
@@ -72,6 +44,14 @@ public class Todo {
 
   public void setDetail(String detail) {
     this.detail = detail;
+  }
+
+  public TodoStatus getStatus() {
+    return status;
+  }
+
+  public void setStatus(TodoStatus status) {
+    this.status = status;
   }
 
   public LocalDateTime getCreatedAt() {

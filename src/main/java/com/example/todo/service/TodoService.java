@@ -1,52 +1,75 @@
 ﻿package com.example.todo.service;
 
 import com.example.todo.entity.Todo;
-import com.example.todo.repository.TodoRepository;
+import com.example.todo.entity.TodoStatus;
+import com.example.todo.repository.TodoMapper;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 @Service
 public class TodoService {
-  private final TodoRepository todoRepository;
+  private final TodoMapper todoMapper;
 
-  public TodoService(TodoRepository todoRepository) {
-    this.todoRepository = todoRepository;
+  public TodoService(TodoMapper todoMapper) {
+    this.todoMapper = todoMapper;
   }
 
   public List<Todo> findTodos(String keyword, String sortField, String direction) {
-    Sort sort = Sort.by(resolveDirection(direction), resolveSortField(sortField));
+    String sortColumn = resolveSortField(sortField);
+    String sortDirection = resolveDirection(direction);
     if (StringUtils.hasText(keyword)) {
-      return todoRepository.findByTitleContainingIgnoreCaseOrCreatorContainingIgnoreCase(
-          keyword, keyword, sort);
+      return todoMapper.findTodos(keyword, sortColumn, sortDirection);
     }
-    return todoRepository.findAll(sort);
+    return todoMapper.findTodos(null, sortColumn, sortDirection);
   }
 
   public Optional<Todo> findById(Long id) {
-    return todoRepository.findById(id);
+    return Optional.ofNullable(todoMapper.findById(id));
   }
 
   public Todo save(Todo todo) {
-    if (todo.getId() != null) {
-      todoRepository.findById(todo.getId()).ifPresent(existing -> {
-        todo.setCreatedAt(existing.getCreatedAt());
-      });
+    if (todo.getId() == null) {
+      if (todo.getStatus() == null) {
+        todo.setStatus(TodoStatus.IN_PROGRESS);
+      }
+      todoMapper.insert(todo);
+      return todo;
     }
-    return todoRepository.save(todo);
+    todoMapper.update(todo);
+    return todoMapper.findById(todo.getId());
   }
 
   public void deleteById(Long id) {
-    todoRepository.deleteById(id);
+    todoMapper.deleteById(id);
   }
 
-  private Sort.Direction resolveDirection(String direction) {
-    if ("asc".equalsIgnoreCase(direction)) {
-      return Sort.Direction.ASC;
+  public void cycleStatus(Long id) {
+    Todo todo = todoMapper.findById(id);
+    if (todo == null) {
+      return;
     }
-    return Sort.Direction.DESC;
+    TodoStatus next = nextStatus(todo.getStatus());
+    todoMapper.updateStatus(id, next);
+  }
+
+  private TodoStatus nextStatus(TodoStatus status) {
+    if (status == null) {
+      return TodoStatus.IN_PROGRESS;
+    }
+    return switch (status) {
+      case IN_PROGRESS -> TodoStatus.COMPLETE;
+      case COMPLETE -> TodoStatus.HOLD;
+      case HOLD -> TodoStatus.IN_PROGRESS;
+    };
+  }
+
+  private String resolveDirection(String direction) {
+    if ("asc".equalsIgnoreCase(direction)) {
+      return "ASC";
+    }
+    return "DESC";
   }
 
   private String resolveSortField(String sortField) {
@@ -56,9 +79,12 @@ public class TodoService {
     if ("creator".equalsIgnoreCase(sortField)) {
       return "creator";
     }
-    if ("createdAt".equalsIgnoreCase(sortField)) {
-      return "createdAt";
+    if ("status".equalsIgnoreCase(sortField)) {
+      return "status";
     }
-    return "createdAt";
+    if ("createdAt".equalsIgnoreCase(sortField)) {
+      return "created_at";
+    }
+    return "created_at";
   }
 }

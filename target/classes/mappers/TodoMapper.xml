@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.todo.repository.TodoMapper">
+  <select id="findTodos" resultType="com.example.todo.entity.Todo">
+    SELECT id, creator, title, detail, status, created_at
+    FROM todos
+    <where>
+      <if test="keyword != null and keyword != ''">
+        (LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+         OR LOWER(creator) LIKE CONCAT('%', LOWER(#{keyword}), '%'))
+      </if>
+    </where>
+    ORDER BY ${sort} ${direction}
+  </select>
+
+  <select id="findById" parameterType="long" resultType="com.example.todo.entity.Todo">
+    SELECT id, creator, title, detail, status, created_at
+    FROM todos
+    WHERE id = #{id}
+  </select>
+
+  <insert id="insert" parameterType="com.example.todo.entity.Todo" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO todos (creator, title, detail, status, created_at)
+    VALUES (#{creator}, #{title}, #{detail}, #{status}, CURRENT_TIMESTAMP)
+  </insert>
+
+  <update id="update" parameterType="com.example.todo.entity.Todo">
+    UPDATE todos
+    SET creator = #{creator},
+        title = #{title},
+        detail = #{detail}
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE todos
+    SET status = #{status}
+    WHERE id = #{id}
+  </update>
+
+  <delete id="deleteById" parameterType="long">
+    DELETE FROM todos
+    WHERE id = #{id}
+  </delete>
+</mapper>

@@ -4,6 +4,7 @@ import com.example.todo.entity.Todo;
 import com.example.todo.form.TodoForm;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
 @Controller
 @RequestMapping
@@ -110,6 +112,39 @@ public class TodoController {
   public String delete(@PathVariable("id") Long id) {
     todoService.deleteById(id);
     return "redirect:/todos";
+  }
+
+  @PostMapping("/todos/{id}/status")
+  public String cycleStatus(
+      @PathVariable("id") Long id,
+      @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "sort", required = false) String sort,
+      @RequestParam(name = "direction", required = false) String direction) {
+    todoService.cycleStatus(id);
+    String redirect = "redirect:/todos";
+    String query = buildQuery(keyword, sort, direction);
+    return query.isEmpty() ? redirect : redirect + "?" + query;
+  }
+
+  private String buildQuery(String keyword, String sort, String direction) {
+    StringBuilder builder = new StringBuilder();
+    if (keyword != null && !keyword.isBlank()) {
+      appendQuery(builder, "keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
+    }
+    if (sort != null && !sort.isBlank()) {
+      appendQuery(builder, "sort", UriUtils.encodeQueryParam(sort, StandardCharsets.UTF_8));
+    }
+    if (direction != null && !direction.isBlank()) {
+      appendQuery(builder, "direction", UriUtils.encodeQueryParam(direction, StandardCharsets.UTF_8));
+    }
+    return builder.toString();
+  }
+
+  private void appendQuery(StringBuilder builder, String key, String value) {
+    if (builder.length() > 0) {
+      builder.append("&");
+    }
+    builder.append(key).append("=").append(value);
   }
 
   private TodoForm toForm(Todo todo) {
