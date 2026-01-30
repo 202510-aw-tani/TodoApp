@@ -21,16 +21,6 @@
 
   <form method="get" th:action="@{/todos}" class="toolbar">
     <input type="text" name="keyword" placeholder="タイトルで検索" th:value="${keyword}" />
-    <select name="sort">
-      <option value="createdAt" th:selected="${sort == 'createdAt'}">作成日</option>
-      <option value="title" th:selected="${sort == 'title'}">タイトル</option>
-      <option value="creator" th:selected="${sort == 'creator'}">登録者</option>
-      <option value="status" th:selected="${sort == 'status'}">ステータス</option>
-    </select>
-    <select name="direction">
-      <option value="desc" th:selected="${direction == 'desc'}">降順</option>
-      <option value="asc" th:selected="${direction == 'asc'}">昇順</option>
-    </select>
     <button type="submit">検索</button>
     <a th:href="@{/todos}" th:if="${keyword != null and !keyword.isBlank()}">クリア</a>
     <a th:href="@{/todos/new}">新規登録</a>
@@ -44,10 +34,37 @@
     <thead>
       <tr>
         <th>No</th>
-        <th>タイトル</th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
+                sort='title',
+                direction=${(sort == 'title' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            タイトル
+            <span th:if="${sort == 'title'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
         <th>登録者</th>
-        <th>作成日</th>
-        <th>ステータス</th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
+                sort='createdAt',
+                direction=${(sort == 'createdAt' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            作成日
+            <span th:if="${sort == 'createdAt'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
+                sort='status',
+                direction=${(sort == 'status' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            ステータス
+            <span th:if="${sort == 'status'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
         <th>操作</th>
       </tr>
     </thead>
