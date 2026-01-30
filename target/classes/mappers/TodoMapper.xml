@@ -9,8 +9,7 @@
     FROM todos
     <where>
       <if test="keyword != null and keyword != ''">
-        (LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
-         OR LOWER(creator) LIKE CONCAT('%', LOWER(#{keyword}), '%'))
+        LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
       </if>
     </where>
     ORDER BY ${sort} ${direction}

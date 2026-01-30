@@ -13,13 +13,14 @@
     .badge.progress { background: #1f6feb; }
     .badge.hold { background: #b7791f; }
     .completed-row { background: #f0f0f0; }
+    .meta { margin: 8px 0; color: #555; }
   </style>
 </head>
 <body>
   <h1>ToDo一覧</h1>
 
   <form method="get" th:action="@{/todos}" class="toolbar">
-    <input type="text" name="keyword" placeholder="検索(登録者/タイトル)" th:value="${keyword}" />
+    <input type="text" name="keyword" placeholder="タイトルで検索" th:value="${keyword}" />
     <select name="sort">
       <option value="createdAt" th:selected="${sort == 'createdAt'}">作成日</option>
       <option value="title" th:selected="${sort == 'title'}">タイトル</option>
@@ -31,8 +32,11 @@
       <option value="asc" th:selected="${direction == 'asc'}">昇順</option>
     </select>
     <button type="submit">検索</button>
+    <a th:href="@{/todos}" th:if="${keyword != null and !keyword.isBlank()}">クリア</a>
     <a th:href="@{/todos/new}">新規登録</a>
   </form>
+
+  <div class="meta" th:text="|検索結果: ${resultCount} 件|"></div>
 
   <div th:if="${#lists.isEmpty(todos)}">データはありません</div>
 

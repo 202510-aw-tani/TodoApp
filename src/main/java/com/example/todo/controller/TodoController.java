@@ -40,6 +40,7 @@ public class TodoController {
       Model model) {
     List<Todo> todos = todoService.findTodos(keyword, sort, direction);
     model.addAttribute("todos", todos);
+    model.addAttribute("resultCount", todos.size());
     model.addAttribute("keyword", keyword);
     model.addAttribute("sort", sort);
     model.addAttribute("direction", direction);
