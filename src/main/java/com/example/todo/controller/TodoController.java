@@ -6,6 +6,7 @@ import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,10 +38,20 @@ public class TodoController {
       @RequestParam(name = "keyword", required = false) String keyword,
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
+      @RequestParam(name = "page", required = false, defaultValue = "1") int page,
       Model model) {
-    List<Todo> todos = todoService.findTodos(keyword, sort, direction);
+    Page<Todo> todoPage = todoService.findTodosPaged(keyword, sort, direction, page, 10);
+    List<Todo> todos = todoPage.getContent();
     model.addAttribute("todos", todos);
-    model.addAttribute("resultCount", todos.size());
+    model.addAttribute("page", todoPage);
+    model.addAttribute("resultCount", todoPage.getTotalElements());
+    model.addAttribute("pageSize", todoPage.getSize());
+    model.addAttribute("pageNumber", todoPage.getNumber() + 1);
+    long total = todoPage.getTotalElements();
+    long start = total == 0 ? 0 : (long) (todoPage.getNumber() * todoPage.getSize()) + 1;
+    long end = total == 0 ? 0 : start + todos.size() - 1;
+    model.addAttribute("rangeStart", start);
+    model.addAttribute("rangeEnd", end);
     model.addAttribute("keyword", keyword);
     model.addAttribute("sort", sort);
     model.addAttribute("direction", direction);

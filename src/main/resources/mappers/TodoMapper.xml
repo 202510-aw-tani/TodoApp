@@ -15,6 +15,28 @@
     ORDER BY ${sort} ${direction}
   </select>
 
+  <select id="findTodosPaged" resultType="com.example.todo.entity.Todo">
+    SELECT id, creator, title, detail, status, created_at
+    FROM todos
+    <where>
+      <if test="keyword != null and keyword != ''">
+        LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+      </if>
+    </where>
+    ORDER BY ${sort} ${direction}
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countByTitle" resultType="long">
+    SELECT COUNT(*)
+    FROM todos
+    <where>
+      <if test="keyword != null and keyword != ''">
+        LOWER(title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+      </if>
+    </where>
+  </select>
+
   <select id="findById" parameterType="long" resultType="com.example.todo.entity.Todo">
     SELECT id, creator, title, detail, status, created_at
     FROM todos

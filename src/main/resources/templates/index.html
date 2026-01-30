@@ -14,6 +14,10 @@
     .badge.hold { background: #b7791f; }
     .completed-row { background: #f0f0f0; }
     .meta { margin: 8px 0; color: #555; }
+    .pagination { margin: 12px 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pagination a, .pagination span { padding: 4px 8px; border: 1px solid #ccc; text-decoration: none; color: #333; }
+    .pagination .active { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+    .pagination .disabled { color: #999; border-color: #ddd; }
   </style>
 </head>
 <body>
@@ -26,7 +30,7 @@
     <a th:href="@{/todos/new}">新規登録</a>
   </form>
 
-  <div class="meta" th:text="|検索結果: ${resultCount} 件|"></div>
+  <div class="meta" th:text="|全${resultCount}件中 ${rangeStart}-${rangeEnd}件|"></div>
 
   <div th:if="${#lists.isEmpty(todos)}">データはありません</div>
 
@@ -96,5 +100,22 @@
       </tr>
     </tbody>
   </table>
+
+  <div class="pagination" th:if="${page != null and page.totalPages > 1}">
+    <span class="disabled" th:if="${page.first}">前へ</span>
+    <a th:if="${!page.first}"
+       th:href="@{/todos(keyword=${keyword}, sort=${sort}, direction=${direction}, page=${page.number})}">前へ</a>
+
+    <span th:each="i : ${#numbers.sequence(1, page.totalPages)}">
+      <span class="active" th:if="${i == pageNumber}" th:text="${i}"></span>
+      <a th:if="${i != pageNumber}"
+         th:href="@{/todos(keyword=${keyword}, sort=${sort}, direction=${direction}, page=${i})}"
+         th:text="${i}"></a>
+    </span>
+
+    <span class="disabled" th:if="${page.last}">次へ</span>
+    <a th:if="${!page.last}"
+       th:href="@{/todos(keyword=${keyword}, sort=${sort}, direction=${direction}, page=${page.number + 2})}">次へ</a>
+  </div>
 </body>
 </html>

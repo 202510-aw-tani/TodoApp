@@ -5,6 +5,10 @@ import com.example.todo.entity.TodoStatus;
 import com.example.todo.repository.TodoMapper;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -23,6 +27,21 @@ public class TodoService {
       return todoMapper.findTodos(keyword, sortColumn, sortDirection);
     }
     return todoMapper.findTodos(null, sortColumn, sortDirection);
+  }
+
+  public Page<Todo> findTodosPaged(String keyword, String sortField, String direction, int page, int size) {
+    String sortColumn = resolveSortField(sortField);
+    String sortDirection = resolveDirection(direction);
+    String safeKeyword = StringUtils.hasText(keyword) ? keyword : null;
+    int safePage = Math.max(page, 1);
+    int safeSize = Math.max(size, 1);
+    int offset = (safePage - 1) * safeSize;
+    Pageable pageable = PageRequest.of(safePage - 1, safeSize);
+    long total = todoMapper.countByTitle(safeKeyword);
+    List<Todo> content = total == 0
+        ? List.of()
+        : todoMapper.findTodosPaged(safeKeyword, sortColumn, sortDirection, safeSize, offset);
+    return new PageImpl<>(content, pageable, total);
   }
 
   public Optional<Todo> findById(Long id) {

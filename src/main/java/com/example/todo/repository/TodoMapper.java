@@ -13,6 +13,15 @@ public interface TodoMapper {
       @Param("sort") String sort,
       @Param("direction") String direction);
 
+  List<Todo> findTodosPaged(
+      @Param("keyword") String keyword,
+      @Param("sort") String sort,
+      @Param("direction") String direction,
+      @Param("limit") int limit,
+      @Param("offset") int offset);
+
+  long countByTitle(@Param("keyword") String keyword);
+
   Todo findById(@Param("id") Long id);
 
   int insert(Todo todo);
