@@ -40,6 +40,15 @@
     <a th:href="@{/todos/new}">新規登録</a>
   </form>
 
+  <form id="bulkDeleteForm" th:action="@{/todos/bulk-delete}" method="post" class="toolbar">
+    <input type="hidden" name="keyword" th:value="${keyword}" />
+    <input type="hidden" name="categoryId" th:value="${categoryId}" />
+    <input type="hidden" name="sort" th:value="${sort}" />
+    <input type="hidden" name="direction" th:value="${direction}" />
+    <input type="hidden" name="page" th:value="${pageNumber}" />
+    <button type="submit">選択した項目を削除</button>
+  </form>
+
   <div class="meta" th:text="|全${resultCount}件中 ${rangeStart}-${rangeEnd}件|"></div>
 
   <div th:if="${#lists.isEmpty(todos)}">データはありません</div>
@@ -48,6 +57,7 @@
     <thead>
       <tr>
         <th>No</th>
+        <th><input type="checkbox" id="selectAll" /></th>
         <th>
           <a th:href="@{/todos(
                 keyword=${keyword},
@@ -116,6 +126,7 @@
             (todo.deadline != null and !todo.deadline.isBefore(today) and !todo.deadline.isAfter(warningDate) ? ' warning' : '')
           }">
         <td th:text="${stat.index + 1}"></td>
+        <td><input type="checkbox" class="row-check" th:value="${todo.id}" /></td>
         <td th:text="${todo.title}"></td>
         <td th:text="${todo.creator}"></td>
         <td>
@@ -172,5 +183,47 @@
     <a th:if="${!page.last}"
        th:href="@{/todos(keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${page.number + 2})}">次へ</a>
   </div>
+
+  <script>
+    (function () {
+      const selectAll = document.getElementById('selectAll');
+      const checks = Array.from(document.querySelectorAll('.row-check'));
+      const form = document.getElementById('bulkDeleteForm');
+
+      function updateSelectAll() {
+        const allChecked = checks.length > 0 && checks.every(cb => cb.checked);
+        selectAll.checked = allChecked;
+      }
+
+      selectAll?.addEventListener('change', () => {
+        checks.forEach(cb => { cb.checked = selectAll.checked; });
+      });
+
+      checks.forEach(cb => {
+        cb.addEventListener('change', updateSelectAll);
+      });
+
+      form?.addEventListener('submit', (event) => {
+        const selected = checks.filter(cb => cb.checked).map(cb => cb.value);
+        if (selected.length === 0) {
+          event.preventDefault();
+          alert('削除する項目を選択してください。');
+          return;
+        }
+        if (!confirm('本当に削除しますか？')) {
+          event.preventDefault();
+          return;
+        }
+        form.querySelectorAll('input[name="ids"]').forEach(el => el.remove());
+        selected.forEach(id => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'ids';
+          input.value = id;
+          form.appendChild(input);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

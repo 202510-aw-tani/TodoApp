@@ -80,6 +80,13 @@ public class TodoService {
     todoMapper.deleteById(id);
   }
 
+  public void deleteByIds(List<Long> ids) {
+    if (ids == null || ids.isEmpty()) {
+      return;
+    }
+    todoMapper.deleteByIds(ids);
+  }
+
   public void cycleStatus(Long id) {
     Todo todo = todoMapper.findById(id);
     if (todo == null) {

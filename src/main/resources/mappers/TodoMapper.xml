@@ -101,4 +101,12 @@
     DELETE FROM todos
     WHERE id = #{id}
   </delete>
+
+  <delete id="deleteByIds">
+    DELETE FROM todos
+    WHERE id IN
+    <foreach item="id" collection="ids" open="(" separator="," close=")">
+      #{id}
+    </foreach>
+  </delete>
 </mapper>

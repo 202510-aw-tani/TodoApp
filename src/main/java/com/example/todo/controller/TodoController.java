@@ -151,6 +151,20 @@ public class TodoController {
     return "redirect:/todos";
   }
 
+  @PostMapping("/todos/bulk-delete")
+  public String bulkDelete(
+      @RequestParam(name = "ids", required = false) List<Long> ids,
+      @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "categoryId", required = false) Long categoryId,
+      @RequestParam(name = "sort", required = false) String sort,
+      @RequestParam(name = "direction", required = false) String direction,
+      @RequestParam(name = "page", required = false) Integer page) {
+    todoService.deleteByIds(ids);
+    String redirect = "redirect:/todos";
+    String query = buildQuery(keyword, categoryId, sort, direction, page);
+    return query.isEmpty() ? redirect : redirect + "?" + query;
+  }
+
   @PostMapping("/todos/{id}/status")
   public String cycleStatus(
       @PathVariable("id") Long id,
@@ -160,11 +174,16 @@ public class TodoController {
       @RequestParam(name = "direction", required = false) String direction) {
     todoService.cycleStatus(id);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, categoryId, sort, direction);
+    String query = buildQuery(keyword, categoryId, sort, direction, null);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
-  private String buildQuery(String keyword, Long categoryId, String sort, String direction) {
+  private String buildQuery(
+      String keyword,
+      Long categoryId,
+      String sort,
+      String direction,
+      Integer page) {
     StringBuilder builder = new StringBuilder();
     if (keyword != null && !keyword.isBlank()) {
       appendQuery(builder, "keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
@@ -177,6 +196,9 @@ public class TodoController {
     }
     if (direction != null && !direction.isBlank()) {
       appendQuery(builder, "direction", UriUtils.encodeQueryParam(direction, StandardCharsets.UTF_8));
+    }
+    if (page != null) {
+      appendQuery(builder, "page", String.valueOf(page));
     }
     return builder.toString();
   }

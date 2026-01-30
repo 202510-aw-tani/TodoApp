@@ -32,5 +32,7 @@ public interface TodoMapper {
 
   int deleteById(@Param("id") Long id);
 
+  int deleteByIds(@Param("ids") List<Long> ids);
+
   int updateStatus(@Param("id") Long id, @Param("status") TodoStatus status);
 }
