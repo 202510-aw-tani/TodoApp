@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>ユーザー管理</title>
+  <style>
+    :root {
+      --bg: #070A12;
+      --surface: #0D1220;
+      --border: #223055;
+      --text: #E6E9FF;
+      --text-sub: #A7B0D6;
+      --link: #33F6FF;
+      --header-bg: #101A33;
+      --header-text: #BFD0FF;
+      --header-accent: #33F6FF;
+    }
+    body { background: var(--bg); color: var(--text); font-family: sans-serif; }
+    h1 { color: var(--link); }
+    a { color: var(--link); }
+    table { border-collapse: collapse; width: 100%; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; }
+    th { background: var(--header-bg); color: var(--header-text); border-bottom: 2px solid var(--header-accent); }
+    .toolbar { margin: 12px 0; display: flex; gap: 8px; align-items: center; }
+    .btn { border-radius: 6px; padding: 6px 10px; border: 1px solid #33F6FF; color: #33F6FF; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>ユーザー管理</h1>
+  <div class="toolbar">
+    <a class="btn" th:href="@{/todos}">ToDo一覧へ</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>ユーザー名</th>
+        <th>ロール</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="user : ${users}">
+        <td th:text="${user.id}"></td>
+        <td th:text="${user.username}"></td>
+        <td th:text="${user.role}"></td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

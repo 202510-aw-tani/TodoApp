@@ -3,6 +3,7 @@ package com.example.todo.repository;
 import com.example.todo.entity.UserAccount;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -19,6 +20,11 @@ public class UserAccountRepository {
   public Optional<UserAccount> findByUsername(String username) {
     String sql = "SELECT id, username, password, role FROM users WHERE username = ?";
     return jdbcTemplate.query(sql, userRowMapper(), username).stream().findFirst();
+  }
+
+  public List<UserAccount> findAll() {
+    String sql = "SELECT id, username, password, role FROM users ORDER BY id";
+    return jdbcTemplate.query(sql, userRowMapper());
   }
 
   public int count() {
