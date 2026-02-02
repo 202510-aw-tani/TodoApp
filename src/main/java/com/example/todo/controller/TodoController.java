@@ -155,7 +155,17 @@ public class TodoController {
     return "complete";
   }
 
-  @GetMapping("/todos/{id}/edit")
+    @GetMapping("/todos/{id}")
+  public String detail(
+      @PathVariable("id") Long id,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Authentication authentication,
+      Model model) {
+    Todo todo = loadTodoForAccess(id, principal, authentication);
+    model.addAttribute("todo", todo);
+    return "detail";
+  }
+@GetMapping("/todos/{id}/edit")
   public String edit(
       @PathVariable("id") Long id,
       @AuthenticationPrincipal CustomUserPrincipal principal,
@@ -182,7 +192,7 @@ public class TodoController {
     DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     StringBuilder builder = new StringBuilder();
     builder.append("\uFEFF");
-    builder.append("ID,タイトル,登録者,ステータス,作成日\n");
+    builder.append("ID,タイトル,登録者,ステータス,作成日\\n");
     for (Todo todo : todos) {
       builder.append(csv(todo.getId()))
           .append(',')
