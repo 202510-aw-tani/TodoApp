@@ -22,11 +22,12 @@
     body { background: var(--bg); color: var(--text); font-family: sans-serif; }
     table { border-collapse: collapse; width: 100%; background: var(--surface); }
     th, td { border: 1px solid var(--border); padding: 6px 8px; }
-    th { background: var(--bg); color: var(--text); }
+    th { background: var(--bg); color: var(--secondary); }
     .actions { display: flex; gap: 8px; }
     .toolbar { margin: 12px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .topbar { margin: 12px 0; display: flex; gap: 12px; align-items: center; }
     .badge { padding: 2px 6px; border-radius: 12px; color: #fff; font-size: 0.85em; }
+    .badge.category-badge { color: var(--text); font-weight: 600; }
     .badge.complete { background: var(--status-complete); }
     .badge.progress { background: var(--status-progress); }
     .badge.hold { background: var(--status-hold); }
@@ -48,7 +49,7 @@
     }
     .pagination .active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .pagination .disabled { color: var(--text-sub); border-color: var(--border); }
-    a { color: var(--text); }
+    a { color: var(--primary); }
     button {
       background: var(--primary);
       color: #fff;
@@ -59,6 +60,7 @@
     }
     button:hover { filter: brightness(0.95); }
     input, select { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+    h1 { color: var(--primary); }
   </style>
 </head>
 <body>
@@ -175,10 +177,10 @@
         <td th:text="${todo.title}"></td>
         <td th:text="${todo.creator}"></td>
         <td>
-          <span class="badge"
+          <span class="badge category-badge"
                 th:if="${todo.category != null}"
                 th:text="${todo.category.name}"
-                th:style="${'background:' + todo.category.color}"></span>
+                th:style="${'background:' + todo.category.color + '33'}"></span>
           <span th:if="${todo.category == null}">未設定</span>
         </td>
         <td>
