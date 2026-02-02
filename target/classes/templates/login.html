@@ -4,12 +4,36 @@
   <meta charset="UTF-8">
   <title>ログイン</title>
   <style>
-    body { font-family: sans-serif; }
-    .container { max-width: 420px; margin: 60px auto; padding: 24px; border: 1px solid #ddd; }
+    :root {
+      --bg: #F7FBFF;
+      --surface: #FFFFFF;
+      --border: #E6EDF7;
+      --text: #24324A;
+      --text-sub: #5B6B86;
+      --primary: #6FB7FF;
+      --secondary: #B9A7FF;
+      --accent: #FF8FB1;
+      --highlight: #FFE38A;
+      --status-complete: #47D6A6;
+      --status-hold: #FFB84D;
+      --status-progress: #FF5D6C;
+    }
+    body { font-family: sans-serif; background: var(--bg); color: var(--text); }
+    .container { max-width: 420px; margin: 60px auto; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; }
     .field { margin-bottom: 12px; }
-    .field label { display: block; margin-bottom: 4px; }
-    .error { color: #c00; margin-bottom: 12px; }
-    .info { color: #0a6; margin-bottom: 12px; }
+    .field label { display: block; margin-bottom: 4px; color: var(--text-sub); }
+    .error { color: var(--status-progress); margin-bottom: 12px; }
+    .info { color: var(--status-complete); margin-bottom: 12px; }
+    input { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      width: 100%;
+    }
   </style>
 </head>
 <body>

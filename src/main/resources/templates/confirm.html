@@ -4,9 +4,34 @@
   <meta charset="UTF-8">
   <title>登録確認</title>
   <style>
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #ccc; padding: 6px 8px; }
+    :root {
+      --bg: #F7FBFF;
+      --surface: #FFFFFF;
+      --border: #E6EDF7;
+      --text: #24324A;
+      --text-sub: #5B6B86;
+      --primary: #6FB7FF;
+      --secondary: #B9A7FF;
+      --accent: #FF8FB1;
+      --highlight: #FFE38A;
+      --status-complete: #47D6A6;
+      --status-hold: #FFB84D;
+      --status-progress: #FF5D6C;
+    }
+    body { background: var(--bg); color: var(--text); font-family: sans-serif; }
+    table { border-collapse: collapse; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; }
+    th { background: var(--bg); color: var(--text); }
     .actions { margin-top: 12px; display: flex; gap: 8px; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    a { color: var(--text); }
   </style>
 </head>
 <body>
