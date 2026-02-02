@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>500 Internal Server Error</title>
+  <style>
+    :root {
+      --bg: #070A12;
+      --surface: #0D1220;
+      --border: #223055;
+      --text: #E6E9FF;
+      --text-sub: #A7B0D6;
+      --link: #33F6FF;
+    }
+    body { background: var(--bg); color: var(--text); font-family: sans-serif; }
+    .card { max-width: 640px; margin: 80px auto; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
+    h1 { color: var(--link); }
+    a { color: var(--link); }
+    .muted { color: var(--text-sub); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>500 Internal Server Error</h1>
+    <p class="muted" th:text="|エラーが発生しました: ${path}|"></p>
+    <p><a th:href="@{/todos}">ToDo一覧へ戻る</a></p>
+  </div>
+</body>
+</html>

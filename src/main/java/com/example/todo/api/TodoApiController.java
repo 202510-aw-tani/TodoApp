@@ -3,12 +3,12 @@ package com.example.todo.api;
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoPriority;
 import com.example.todo.entity.TodoStatus;
+import com.example.todo.exception.TodoNotFoundException;
 import com.example.todo.security.CustomUserPrincipal;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -52,10 +52,9 @@ public class TodoApiController {
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
-    return todoService.findById(id, scopeUserId)
-        .map(todo -> ResponseEntity.ok(ApiResponse.success("ok", todo)))
-        .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .body(ApiResponse.failure("not found")));
+    Todo todo = todoService.findById(id, scopeUserId)
+        .orElseThrow(() -> new TodoNotFoundException("Todo not found: " + id));
+    return ResponseEntity.ok(ApiResponse.success("ok", todo));
   }
 
   @PostMapping
@@ -85,10 +84,8 @@ public class TodoApiController {
       return ResponseEntity.badRequest().body(ApiResponse.failure("validation error"));
     }
     Long scopeUserId = resolveScopeUserId(principal, authentication);
-    Todo existing = todoService.findById(id, scopeUserId).orElse(null);
-    if (existing == null) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.failure("not found"));
-    }
+    Todo existing = todoService.findById(id, scopeUserId)
+        .orElseThrow(() -> new TodoNotFoundException("Todo not found: " + id));
     Todo todo = toEntity(request);
     todo.setId(id);
     todo.setUserId(existing.getUserId());
@@ -102,10 +99,9 @@ public class TodoApiController {
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
-    if (todoService.findById(id, scopeUserId).isEmpty()) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.failure("not found"));
-    }
-    todoService.deleteById(id, scopeUserId);
+    Todo existing = todoService.findById(id, scopeUserId)
+        .orElseThrow(() -> new TodoNotFoundException("Todo not found: " + id));
+    todoService.deleteById(existing.getId(), scopeUserId);
     return ResponseEntity.noContent().build();
   }
 
