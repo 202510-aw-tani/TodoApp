@@ -160,8 +160,28 @@
             <span th:if="${sort == 'title'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
           </a>
         </th>
-        <th>登録者</th>
-        <th>カテゴリ</th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
+                categoryId=${categoryId},
+                sort='creator',
+                direction=${(sort == 'creator' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            登録者
+            <span th:if="${sort == 'creator'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/todos(
+                keyword=${keyword},
+                categoryId=${categoryId},
+                sort='category',
+                direction=${(sort == 'category' and direction == 'asc') ? 'desc' : 'asc'}
+              )}">
+            カテゴリ
+            <span th:if="${sort == 'category'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+          </a>
+        </th>
         <th>
           <a th:href="@{/todos(
                 keyword=${keyword},

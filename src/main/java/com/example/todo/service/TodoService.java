@@ -127,6 +127,9 @@ public class TodoService {
     if ("creator".equalsIgnoreCase(sortField)) {
       return "creator";
     }
+    if ("category".equalsIgnoreCase(sortField)) {
+      return "category_name";
+    }
     if ("status".equalsIgnoreCase(sortField)) {
       return "status";
     }
