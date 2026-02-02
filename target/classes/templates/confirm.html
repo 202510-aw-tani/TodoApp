@@ -54,6 +54,7 @@
 
   <div class="actions">
     <form th:action="@{/todos/complete}" method="post" th:object="${todoForm}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
       <input type="hidden" th:field="*{id}" />
       <input type="hidden" th:field="*{author}" />
       <input type="hidden" th:field="*{title}" />
@@ -65,6 +66,7 @@
     </form>
 
     <form th:action="@{/todos/back}" method="post" th:object="${todoForm}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
       <input type="hidden" th:field="*{id}" />
       <input type="hidden" th:field="*{author}" />
       <input type="hidden" th:field="*{title}" />
