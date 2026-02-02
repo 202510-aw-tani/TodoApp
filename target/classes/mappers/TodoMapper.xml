@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
@@ -6,6 +6,7 @@
 <mapper namespace="com.example.todo.repository.TodoMapper">
   <resultMap id="TodoResultMap" type="com.example.todo.entity.Todo">
     <id property="id" column="id" />
+    <result property="userId" column="user_id" />
     <result property="creator" column="creator" />
     <result property="title" column="title" />
     <result property="detail" column="detail" />
@@ -22,13 +23,14 @@
   </resultMap>
 
   <select id="findTodos" resultMap="TodoResultMap">
-    SELECT t.id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.deadline, t.created_at,
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id
     <where>
+      t.user_id = #{userId}
       <if test="keyword != null and keyword != ''">
-        LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        AND LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
       </if>
       <if test="categoryId != null">
         AND t.category_id = #{categoryId}
@@ -38,13 +40,14 @@
   </select>
 
   <select id="findTodosPaged" resultMap="TodoResultMap">
-    SELECT t.id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.deadline, t.created_at,
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id
     <where>
+      t.user_id = #{userId}
       <if test="keyword != null and keyword != ''">
-        LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        AND LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
       </if>
       <if test="categoryId != null">
         AND t.category_id = #{categoryId}
@@ -58,8 +61,9 @@
     SELECT COUNT(*)
     FROM todos t
     <where>
+      t.user_id = #{userId}
       <if test="keyword != null and keyword != ''">
-        LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        AND LOWER(t.title) LIKE CONCAT('%', LOWER(#{keyword}), '%')
       </if>
       <if test="categoryId != null">
         AND t.category_id = #{categoryId}
@@ -67,17 +71,18 @@
     </where>
   </select>
 
-  <select id="findById" parameterType="long" resultMap="TodoResultMap">
-    SELECT t.id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.deadline, t.created_at,
+  <select id="findById" resultMap="TodoResultMap">
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id
     WHERE t.id = #{id}
+      AND t.user_id = #{userId}
   </select>
 
   <insert id="insert" parameterType="com.example.todo.entity.Todo" useGeneratedKeys="true" keyProperty="id">
-    INSERT INTO todos (creator, title, detail, status, priority, category_id, deadline, created_at)
-    VALUES (#{creator}, #{title}, #{detail}, #{status}, #{priority}, #{categoryId}, #{deadline}, CURRENT_TIMESTAMP)
+    INSERT INTO todos (user_id, creator, title, detail, status, priority, category_id, deadline, created_at)
+    VALUES (#{userId}, #{creator}, #{title}, #{detail}, #{status}, #{priority}, #{categoryId}, #{deadline}, CURRENT_TIMESTAMP)
   </insert>
 
   <update id="update" parameterType="com.example.todo.entity.Todo">
@@ -89,22 +94,26 @@
         category_id = #{categoryId},
         deadline = #{deadline}
     WHERE id = #{id}
+      AND user_id = #{userId}
   </update>
 
   <update id="updateStatus">
     UPDATE todos
     SET status = #{status}
     WHERE id = #{id}
+      AND user_id = #{userId}
   </update>
 
   <delete id="deleteById" parameterType="long">
     DELETE FROM todos
     WHERE id = #{id}
+      AND user_id = #{userId}
   </delete>
 
   <delete id="deleteByIds">
     DELETE FROM todos
-    WHERE id IN
+    WHERE user_id = #{userId}
+      AND id IN
     <foreach item="id" collection="ids" open="(" separator="," close=")">
       #{id}
     </foreach>

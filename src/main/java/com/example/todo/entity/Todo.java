@@ -1,10 +1,11 @@
-﻿package com.example.todo.entity;
+package com.example.todo.entity;
 
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 
 public class Todo {
   private Long id;
+  private Long userId;
   private String creator;
   private String title;
   private String detail;
@@ -25,6 +26,14 @@ public class Todo {
 
   public void setId(Long id) {
     this.id = id;
+  }
+
+  public Long getUserId() {
+    return userId;
+  }
+
+  public void setUserId(Long userId) {
+    this.userId = userId;
   }
 
   public String getCreator() {

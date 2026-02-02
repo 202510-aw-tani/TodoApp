@@ -1,8 +1,9 @@
-﻿package com.example.todo.controller;
+package com.example.todo.controller;
 
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoPriority;
 import com.example.todo.form.TodoForm;
+import com.example.todo.security.CustomUserPrincipal;
 import com.example.todo.service.CategoryService;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
@@ -13,6 +14,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,9 +28,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
@@ -51,8 +55,10 @@ public class TodoController {
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
       @RequestParam(name = "page", required = false, defaultValue = "1") int page,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
       Model model) {
-    Page<Todo> todoPage = todoService.findTodosPaged(keyword, categoryId, sort, direction, page, 10);
+    Long userId = requireUserId(principal);
+    Page<Todo> todoPage = todoService.findTodosPaged(userId, keyword, categoryId, sort, direction, page, 10);
     List<Todo> todos = todoPage.getContent();
     model.addAttribute("todos", todos);
     model.addAttribute("page", todoPage);
@@ -114,6 +120,7 @@ public class TodoController {
   public String complete(
       @Valid @ModelAttribute("todoForm") TodoForm todoForm,
       BindingResult bindingResult,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
       RedirectAttributes redirectAttributes,
       Model model) {
     if (bindingResult.hasErrors()) {
@@ -122,27 +129,41 @@ public class TodoController {
       model.addAttribute("categories", categoryService.findAll());
       return "create";
     }
-    Todo saved = todoService.save(toEntity(todoForm));
+    Long userId = requireUserId(principal);
+    if (todoForm.getId() != null && todoService.findById(todoForm.getId(), userId).isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+    Todo todo = toEntity(todoForm);
+    todo.setUserId(userId);
+    Todo saved = todoService.save(todo);
     redirectAttributes.addAttribute("id", saved.getId());
     return "redirect:/todos/complete";
   }
 
   @GetMapping("/todos/complete")
-  public String completeView(@RequestParam("id") Long id, Model model) {
-    return todoService.findById(id)
+  public String completeView(
+      @RequestParam("id") Long id,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Model model) {
+    Long userId = requireUserId(principal);
+    return todoService.findById(id, userId)
         .map(todo -> {
           model.addAttribute("todoForm", toForm(todo));
           model.addAttribute("category", todo.getCategory());
           return "complete";
         })
-        .orElse("redirect:/todos");
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
   }
 
   @GetMapping("/todos/{id}/edit")
-  public String edit(@PathVariable("id") Long id, Model model) {
-    Todo todo = todoService.findById(id).orElse(null);
+  public String edit(
+      @PathVariable("id") Long id,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Model model) {
+    Long userId = requireUserId(principal);
+    Todo todo = todoService.findById(id, userId).orElse(null);
     if (todo == null) {
-      return "redirect:/todos";
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
     model.addAttribute("todoForm", toForm(todo));
     model.addAttribute("isEdit", true);
@@ -156,8 +177,10 @@ public class TodoController {
       @RequestParam(name = "keyword", required = false) String keyword,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
-      @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction) {
-    List<Todo> todos = todoService.findTodos(keyword, categoryId, sort, direction);
+      @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
+      @AuthenticationPrincipal CustomUserPrincipal principal) {
+    Long userId = requireUserId(principal);
+    List<Todo> todos = todoService.findTodos(userId, keyword, categoryId, sort, direction);
     DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     StringBuilder builder = new StringBuilder();
     builder.append("\uFEFF");
@@ -183,8 +206,14 @@ public class TodoController {
   }
 
   @PostMapping("/todos/{id}/delete")
-  public String delete(@PathVariable("id") Long id) {
-    todoService.deleteById(id);
+  public String delete(
+      @PathVariable("id") Long id,
+      @AuthenticationPrincipal CustomUserPrincipal principal) {
+    Long userId = requireUserId(principal);
+    if (todoService.findById(id, userId).isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+    todoService.deleteById(id, userId);
     return "redirect:/todos";
   }
 
@@ -195,8 +224,17 @@ public class TodoController {
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
-      @RequestParam(name = "page", required = false) Integer page) {
-    todoService.deleteByIds(ids);
+      @RequestParam(name = "page", required = false) Integer page,
+      @AuthenticationPrincipal CustomUserPrincipal principal) {
+    Long userId = requireUserId(principal);
+    if (ids != null) {
+      for (Long id : ids) {
+        if (todoService.findById(id, userId).isEmpty()) {
+          throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+      }
+    }
+    todoService.deleteByIds(ids, userId);
     String redirect = "redirect:/todos";
     String query = buildQuery(keyword, categoryId, sort, direction, page);
     return query.isEmpty() ? redirect : redirect + "?" + query;
@@ -208,11 +246,23 @@ public class TodoController {
       @RequestParam(name = "keyword", required = false) String keyword,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
-      @RequestParam(name = "direction", required = false) String direction) {
-    todoService.cycleStatus(id);
+      @RequestParam(name = "direction", required = false) String direction,
+      @AuthenticationPrincipal CustomUserPrincipal principal) {
+    Long userId = requireUserId(principal);
+    if (todoService.findById(id, userId).isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+    todoService.cycleStatus(id, userId);
     String redirect = "redirect:/todos";
     String query = buildQuery(keyword, categoryId, sort, direction, null);
     return query.isEmpty() ? redirect : redirect + "?" + query;
+  }
+
+  private Long requireUserId(CustomUserPrincipal principal) {
+    if (principal == null || principal.getId() == null) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    }
+    return principal.getId();
   }
 
   private String buildQuery(

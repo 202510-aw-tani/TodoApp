@@ -4,7 +4,6 @@ import com.example.todo.entity.UserAccount;
 import com.example.todo.repository.UserAccountRepository;
 import java.util.List;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -23,7 +22,10 @@ public class CustomUserDetailsService implements UserDetailsService {
     UserAccount user = userAccountRepository.findByUsername(username)
         .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     String role = normalizeRole(user.getRole());
-    return new User(user.getUsername(), user.getPassword(),
+    return new CustomUserPrincipal(
+        user.getId(),
+        user.getUsername(),
+        user.getPassword(),
         List.of(new SimpleGrantedAuthority(role)));
   }
 

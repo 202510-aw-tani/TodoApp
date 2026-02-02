@@ -1,4 +1,4 @@
-﻿package com.example.todo.repository;
+package com.example.todo.repository;
 
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoStatus;
@@ -9,12 +9,14 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface TodoMapper {
   List<Todo> findTodos(
+      @Param("userId") Long userId,
       @Param("keyword") String keyword,
       @Param("categoryId") Long categoryId,
       @Param("sort") String sort,
       @Param("direction") String direction);
 
   List<Todo> findTodosPaged(
+      @Param("userId") Long userId,
       @Param("keyword") String keyword,
       @Param("categoryId") Long categoryId,
       @Param("sort") String sort,
@@ -22,17 +24,23 @@ public interface TodoMapper {
       @Param("limit") int limit,
       @Param("offset") int offset);
 
-  long countByTitle(@Param("keyword") String keyword, @Param("categoryId") Long categoryId);
+  long countByTitle(
+      @Param("userId") Long userId,
+      @Param("keyword") String keyword,
+      @Param("categoryId") Long categoryId);
 
-  Todo findById(@Param("id") Long id);
+  Todo findById(@Param("id") Long id, @Param("userId") Long userId);
 
   int insert(Todo todo);
 
   int update(Todo todo);
 
-  int deleteById(@Param("id") Long id);
+  int deleteById(@Param("id") Long id, @Param("userId") Long userId);
 
-  int deleteByIds(@Param("ids") List<Long> ids);
+  int deleteByIds(@Param("ids") List<Long> ids, @Param("userId") Long userId);
 
-  int updateStatus(@Param("id") Long id, @Param("status") TodoStatus status);
+  int updateStatus(
+      @Param("id") Long id,
+      @Param("userId") Long userId,
+      @Param("status") TodoStatus status);
 }

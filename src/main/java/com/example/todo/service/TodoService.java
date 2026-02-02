@@ -1,4 +1,4 @@
-﻿package com.example.todo.service;
+package com.example.todo.service;
 
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoPriority;
@@ -21,14 +21,20 @@ public class TodoService {
     this.todoMapper = todoMapper;
   }
 
-  public List<Todo> findTodos(String keyword, Long categoryId, String sortField, String direction) {
+  public List<Todo> findTodos(
+      Long userId,
+      String keyword,
+      Long categoryId,
+      String sortField,
+      String direction) {
     String sortColumn = resolveSortField(sortField);
     String sortDirection = resolveDirection(direction);
     String safeKeyword = StringUtils.hasText(keyword) ? keyword : null;
-    return todoMapper.findTodos(safeKeyword, categoryId, sortColumn, sortDirection);
+    return todoMapper.findTodos(userId, safeKeyword, categoryId, sortColumn, sortDirection);
   }
 
   public Page<Todo> findTodosPaged(
+      Long userId,
       String keyword,
       Long categoryId,
       String sortField,
@@ -42,15 +48,15 @@ public class TodoService {
     int safeSize = Math.max(size, 1);
     int offset = (safePage - 1) * safeSize;
     Pageable pageable = PageRequest.of(safePage - 1, safeSize);
-    long total = todoMapper.countByTitle(safeKeyword, categoryId);
+    long total = todoMapper.countByTitle(userId, safeKeyword, categoryId);
     List<Todo> content = total == 0
         ? List.of()
-        : todoMapper.findTodosPaged(safeKeyword, categoryId, sortColumn, sortDirection, safeSize, offset);
+        : todoMapper.findTodosPaged(userId, safeKeyword, categoryId, sortColumn, sortDirection, safeSize, offset);
     return new PageImpl<>(content, pageable, total);
   }
 
-  public Optional<Todo> findById(Long id) {
-    return Optional.ofNullable(todoMapper.findById(id));
+  public Optional<Todo> findById(Long id, Long userId) {
+    return Optional.ofNullable(todoMapper.findById(id, userId));
   }
 
   public Todo save(Todo todo) {
@@ -65,7 +71,7 @@ public class TodoService {
       return todo;
     }
     if (todo.getPriority() == null) {
-      Todo existing = todoMapper.findById(todo.getId());
+      Todo existing = todoMapper.findById(todo.getId(), todo.getUserId());
       if (existing != null && existing.getPriority() != null) {
         todo.setPriority(existing.getPriority());
       } else {
@@ -73,27 +79,27 @@ public class TodoService {
       }
     }
     todoMapper.update(todo);
-    return todoMapper.findById(todo.getId());
+    return todoMapper.findById(todo.getId(), todo.getUserId());
   }
 
-  public void deleteById(Long id) {
-    todoMapper.deleteById(id);
+  public void deleteById(Long id, Long userId) {
+    todoMapper.deleteById(id, userId);
   }
 
-  public void deleteByIds(List<Long> ids) {
+  public void deleteByIds(List<Long> ids, Long userId) {
     if (ids == null || ids.isEmpty()) {
       return;
     }
-    todoMapper.deleteByIds(ids);
+    todoMapper.deleteByIds(ids, userId);
   }
 
-  public void cycleStatus(Long id) {
-    Todo todo = todoMapper.findById(id);
+  public void cycleStatus(Long id, Long userId) {
+    Todo todo = todoMapper.findById(id, userId);
     if (todo == null) {
       return;
     }
     TodoStatus next = nextStatus(todo.getStatus());
-    todoMapper.updateStatus(id, next);
+    todoMapper.updateStatus(id, userId, next);
   }
 
   private TodoStatus nextStatus(TodoStatus status) {
