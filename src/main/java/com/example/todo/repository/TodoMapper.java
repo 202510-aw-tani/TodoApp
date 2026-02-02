@@ -11,6 +11,7 @@ public interface TodoMapper {
   List<Todo> findTodos(
       @Param("userId") Long userId,
       @Param("keyword") String keyword,
+      @Param("creator") String creator,
       @Param("categoryId") Long categoryId,
       @Param("sort") String sort,
       @Param("direction") String direction);
@@ -18,6 +19,7 @@ public interface TodoMapper {
   List<Todo> findTodosPaged(
       @Param("userId") Long userId,
       @Param("keyword") String keyword,
+      @Param("creator") String creator,
       @Param("categoryId") Long categoryId,
       @Param("sort") String sort,
       @Param("direction") String direction,
@@ -27,6 +29,7 @@ public interface TodoMapper {
   long countByTitle(
       @Param("userId") Long userId,
       @Param("keyword") String keyword,
+      @Param("creator") String creator,
       @Param("categoryId") Long categoryId);
 
   Todo findById(@Param("id") Long id, @Param("userId") Long userId);

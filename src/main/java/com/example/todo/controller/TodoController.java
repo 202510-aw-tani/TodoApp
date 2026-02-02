@@ -51,6 +51,7 @@ public class TodoController {
   @GetMapping("/todos")
   public String list(
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "creator", required = false) String creator,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
@@ -59,7 +60,8 @@ public class TodoController {
       Authentication authentication,
       Model model) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
-    Page<Todo> todoPage = todoService.findTodosPaged(scopeUserId, keyword, categoryId, sort, direction, page, 10);
+    Page<Todo> todoPage = todoService.findTodosPaged(
+        scopeUserId, keyword, creator, categoryId, sort, direction, page, 10);
     List<Todo> todos = todoPage.getContent();
     model.addAttribute("todos", todos);
     model.addAttribute("page", todoPage);
@@ -75,6 +77,7 @@ public class TodoController {
     model.addAttribute("today", today);
     model.addAttribute("warningDate", today.plusDays(3));
     model.addAttribute("keyword", keyword);
+    model.addAttribute("creator", creator);
     model.addAttribute("categoryId", categoryId);
     model.addAttribute("sort", sort);
     model.addAttribute("direction", direction);
@@ -155,7 +158,7 @@ public class TodoController {
     return "complete";
   }
 
-    @GetMapping("/todos/{id}")
+  @GetMapping("/todos/{id}")
   public String detail(
       @PathVariable("id") Long id,
       @AuthenticationPrincipal CustomUserPrincipal principal,
@@ -165,7 +168,8 @@ public class TodoController {
     model.addAttribute("todo", todo);
     return "detail";
   }
-@GetMapping("/todos/{id}/edit")
+
+  @GetMapping("/todos/{id}/edit")
   public String edit(
       @PathVariable("id") Long id,
       @AuthenticationPrincipal CustomUserPrincipal principal,
@@ -182,17 +186,18 @@ public class TodoController {
   @GetMapping("/todos/csv")
   public ResponseEntity<byte[]> exportCsv(
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "creator", required = false) String creator,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
-    List<Todo> todos = todoService.findTodos(scopeUserId, keyword, categoryId, sort, direction);
+    List<Todo> todos = todoService.findTodos(scopeUserId, keyword, creator, categoryId, sort, direction);
     DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     StringBuilder builder = new StringBuilder();
     builder.append("\uFEFF");
-    builder.append("ID,タイトル,登録者,ステータス,作成日\\n");
+    builder.append("ID,タイトル,登録者,ステータス,作成日\n");
     for (Todo todo : todos) {
       builder.append(csv(todo.getId()))
           .append(',')
@@ -230,6 +235,7 @@ public class TodoController {
   public String bulkDelete(
       @RequestParam(name = "ids", required = false) List<Long> ids,
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "creator", required = false) String creator,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
@@ -246,7 +252,7 @@ public class TodoController {
     }
     todoService.deleteByIds(ids, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, categoryId, sort, direction, page);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, page);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
@@ -254,6 +260,7 @@ public class TodoController {
   public String cycleStatus(
       @PathVariable("id") Long id,
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "creator", required = false) String creator,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
@@ -265,7 +272,7 @@ public class TodoController {
     }
     todoService.cycleStatus(id, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, categoryId, sort, direction, null);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, null);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
@@ -302,6 +309,7 @@ public class TodoController {
 
   private String buildQuery(
       String keyword,
+      String creator,
       Long categoryId,
       String sort,
       String direction,
@@ -309,6 +317,9 @@ public class TodoController {
     StringBuilder builder = new StringBuilder();
     if (keyword != null && !keyword.isBlank()) {
       appendQuery(builder, "keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
+    }
+    if (creator != null && !creator.isBlank()) {
+      appendQuery(builder, "creator", UriUtils.encodeQueryParam(creator, StandardCharsets.UTF_8));
     }
     if (categoryId != null) {
       appendQuery(builder, "categoryId", String.valueOf(categoryId));
