@@ -6,34 +6,46 @@
   <title>ToDo一覧</title>
   <style>
     :root {
-      --bg: #F7FBFF;
-      --surface: #FFFFFF;
-      --border: #E6EDF7;
-      --text: #24324A;
-      --text-sub: #5B6B86;
-      --primary: #6FB7FF;
-      --secondary: #B9A7FF;
-      --accent: #FF8FB1;
-      --highlight: #FFE38A;
-      --status-complete: #47D6A6;
-      --status-hold: #FFB84D;
-      --status-progress: #FF5D6C;
+      --bg: #070A12;
+      --surface: #0D1220;
+      --border: #223055;
+      --text: #E6E9FF;
+      --text-sub: #A7B0D6;
+      --link: #33F6FF;
+      --header-bg: #101A33;
+      --header-text: #BFD0FF;
+      --header-accent: #33F6FF;
+      --row: #0D1220;
+      --zebra: #0B1020;
+      --hover: #121B33;
     }
     body { background: var(--bg); color: var(--text); font-family: sans-serif; }
     table { border-collapse: collapse; width: 100%; background: var(--surface); }
     th, td { border: 1px solid var(--border); padding: 6px 8px; }
-    th { background: var(--bg); color: var(--secondary); }
+    th { background: var(--header-bg); color: var(--header-text); border-bottom: 2px solid var(--header-accent); }
+    tbody tr { background: var(--row); }
+    tbody tr:nth-child(even) { background: var(--zebra); }
+    tbody tr:hover { background: var(--hover); }
     .actions { display: flex; gap: 8px; }
     .toolbar { margin: 12px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .topbar { margin: 12px 0; display: flex; gap: 12px; align-items: center; }
-    .badge { padding: 2px 6px; border-radius: 12px; color: #fff; font-size: 0.85em; }
-    .badge.category-badge { color: var(--text); font-weight: 600; }
-    .badge.complete { background: var(--status-complete); }
-    .badge.progress { background: var(--status-progress); }
-    .badge.hold { background: var(--status-hold); }
-    .badge.priority-high { background: var(--accent); }
-    .badge.priority-medium { background: var(--secondary); }
-    .badge.priority-low { background: var(--primary); }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.85em;
+      border: 1px solid transparent;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.08);
+    }
+    .badge.category-badge { font-weight: 600; }
+    .badge.cat-1 { color: #33F6FF; background: rgba(51, 246, 255, 0.12); border-color: rgba(51, 246, 255, 0.45); box-shadow: 0 0 10px rgba(51, 246, 255, 0.18); }
+    .badge.cat-2 { color: #FF3DCC; background: rgba(255, 61, 204, 0.12); border-color: rgba(255, 61, 204, 0.45); box-shadow: 0 0 10px rgba(255, 61, 204, 0.18); }
+    .badge.cat-3 { color: #9D5CFF; background: rgba(157, 92, 255, 0.12); border-color: rgba(157, 92, 255, 0.45); box-shadow: 0 0 10px rgba(157, 92, 255, 0.18); }
+    .badge.priority-high { color: #FF5A5F; background: rgba(255, 90, 95, 0.12); border-color: rgba(255, 90, 95, 0.45); }
+    .badge.priority-medium { color: #FFD84D; background: rgba(255, 216, 77, 0.12); border-color: rgba(255, 216, 77, 0.45); }
+    .badge.priority-low { color: #A7B0D6; background: rgba(167, 176, 214, 0.10); border-color: rgba(167, 176, 214, 0.35); }
+    .badge.complete { color: #2DFF9A; background: rgba(45, 255, 154, 0.12); border-color: rgba(45, 255, 154, 0.45); }
+    .badge.hold { color: #FFB84D; background: rgba(255, 184, 77, 0.12); border-color: rgba(255, 184, 77, 0.45); }
+    .badge.progress { color: #A7B0D6; background: rgba(167, 176, 214, 0.10); border-color: rgba(167, 176, 214, 0.35); }
     .completed-row { background: #F1FFF9; }
     .overdue { background: #FFEFF2; }
     .warning { background: #FFF7DB; }
@@ -47,20 +59,51 @@
       background: var(--surface);
       border-radius: 6px;
     }
-    .pagination .active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pagination .active { background: var(--header-accent); color: #071018; border-color: var(--header-accent); }
     .pagination .disabled { color: var(--text-sub); border-color: var(--border); }
-    a { color: var(--primary); }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: 1px solid var(--primary);
+    a { color: var(--link); }
+    .btn {
       border-radius: 6px;
       padding: 6px 10px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
-    button:hover { filter: brightness(0.95); }
+    .btn-primary { background: #33F6FF; color: #071018; border: 1px solid #33F6FF; }
+    .btn-secondary { background: transparent; color: #9D5CFF; border: 1px solid rgba(157, 92, 255, 0.65); }
+    .btn-danger { background: #FF3DCC; color: #0B0010; border: 1px solid #FF3DCC; }
+    button { font: inherit; }
     input, select { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
-    h1 { color: var(--primary); }
+    input, select { background: var(--surface); color: var(--text); }
+    h1 { color: var(--link); }
+
+    table tbody tr > * { background-color: #0D1220; color: #E6E9FF; }
+    table tbody tr:nth-child(even) > * { background-color: #0B1020; }
+
+    table tbody tr.table-active > *,
+    table tbody tr.is-selected > * {
+      background-color: #101A33 !important;
+      color: #E6E9FF !important;
+      box-shadow: inset 0 0 0 2px rgba(51, 246, 255, 0.65) !important;
+    }
+
+    table tbody tr.table-active a,
+    table tbody tr.is-selected a {
+      color: #33F6FF !important;
+      text-decoration: underline;
+    }
+
+    table tbody tr.table-active .text-muted,
+    table tbody tr.is-selected .text-muted {
+      color: #A7B0D6 !important;
+    }
+
+    table tbody tr.table-active .badge,
+    table tbody tr.is-selected .badge {
+      border-color: rgba(255, 255, 255, 0.35) !important;
+    }
+
+    table tbody tr:hover > * { background-color: #121B33; }
   </style>
 </head>
 <body>
@@ -180,7 +223,7 @@
           <span class="badge category-badge"
                 th:if="${todo.category != null}"
                 th:text="${todo.category.name}"
-                th:style="${'background:' + todo.category.color + '33'}"></span>
+                th:classappend="${todo.category != null ? ' cat-' + todo.category.id : ''}"></span>
           <span th:if="${todo.category == null}">未設定</span>
         </td>
         <td>
@@ -203,12 +246,12 @@
               <input type="hidden" name="categoryId" th:value="${categoryId}" />
               <input type="hidden" name="sort" th:value="${sort}" />
               <input type="hidden" name="direction" th:value="${direction}" />
-              <button type="submit">ステータス切替</button>
+              <button type="submit" class="btn btn-primary">ステータス切替</button>
             </form>
-            <a th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
+            <a th:href="@{/todos/{id}/edit(id=${todo.id})}" class="btn btn-secondary">編集</a>
             <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post">
               <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-              <button type="submit" onclick="return confirm('本当に削除しますか？');">削除</button>
+              <button type="submit" class="btn btn-danger" onclick="return confirm('本当に削除しますか？');">削除</button>
             </form>
           </div>
         </td>
@@ -238,6 +281,7 @@
       const selectAll = document.getElementById('selectAll');
       const checks = Array.from(document.querySelectorAll('.row-check'));
       const form = document.getElementById('bulkDeleteForm');
+      const rowChecks = document.querySelectorAll('tbody input[type="checkbox"]');
 
       function updateSelectAll() {
         const allChecked = checks.length > 0 && checks.every(cb => cb.checked);
@@ -250,6 +294,16 @@
 
       checks.forEach(cb => {
         cb.addEventListener('change', updateSelectAll);
+      });
+
+      rowChecks.forEach(cb => {
+        cb.addEventListener('change', (event) => {
+          const tr = event.target.closest('tr');
+          if (!tr) {
+            return;
+          }
+          tr.classList.toggle('is-selected', event.target.checked);
+        });
       });
 
       form?.addEventListener('submit', (event) => {
