@@ -24,18 +24,21 @@ public class TodoService {
   public List<Todo> findTodos(
       Long userId,
       String keyword,
+      String creator,
       Long categoryId,
       String sortField,
       String direction) {
     String sortColumn = resolveSortField(sortField);
     String sortDirection = resolveDirection(direction);
     String safeKeyword = StringUtils.hasText(keyword) ? keyword : null;
-    return todoMapper.findTodos(userId, safeKeyword, categoryId, sortColumn, sortDirection);
+    String safeCreator = StringUtils.hasText(creator) ? creator : null;
+    return todoMapper.findTodos(userId, safeKeyword, safeCreator, categoryId, sortColumn, sortDirection);
   }
 
   public Page<Todo> findTodosPaged(
       Long userId,
       String keyword,
+      String creator,
       Long categoryId,
       String sortField,
       String direction,
@@ -44,14 +47,16 @@ public class TodoService {
     String sortColumn = resolveSortField(sortField);
     String sortDirection = resolveDirection(direction);
     String safeKeyword = StringUtils.hasText(keyword) ? keyword : null;
+    String safeCreator = StringUtils.hasText(creator) ? creator : null;
     int safePage = Math.max(page, 1);
     int safeSize = Math.max(size, 1);
     int offset = (safePage - 1) * safeSize;
     Pageable pageable = PageRequest.of(safePage - 1, safeSize);
-    long total = todoMapper.countByTitle(userId, safeKeyword, categoryId);
+    long total = todoMapper.countByTitle(userId, safeKeyword, safeCreator, categoryId);
     List<Todo> content = total == 0
         ? List.of()
-        : todoMapper.findTodosPaged(userId, safeKeyword, categoryId, sortColumn, sortDirection, safeSize, offset);
+        : todoMapper.findTodosPaged(
+            userId, safeKeyword, safeCreator, categoryId, sortColumn, sortDirection, safeSize, offset);
     return new PageImpl<>(content, pageable, total);
   }
 

@@ -36,13 +36,14 @@ public class TodoApiController {
   @GetMapping
   public ResponseEntity<ApiResponse<List<Todo>>> list(
       @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "creator", required = false) String creator,
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
-    List<Todo> todos = todoService.findTodos(scopeUserId, keyword, categoryId, sort, direction);
+    List<Todo> todos = todoService.findTodos(scopeUserId, keyword, creator, categoryId, sort, direction);
     return ResponseEntity.ok(ApiResponse.success("ok", todos));
   }
 

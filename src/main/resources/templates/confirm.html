@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>登録確認</title>
+  <title>ToDo登録確認</title>
   <style>
     :root {
       --bg: #070A12;
@@ -23,8 +23,8 @@
   </style>
 </head>
 <body>
-  <h1>登録確認</h1>
-  <p>上記で登録して良いですか？</p>
+  <h1>ToDo登録確認</h1>
+  <p>以下の内容で登録します。</p>
 
   <table>
     <tr>
@@ -56,9 +56,9 @@
       <th>優先度</th>
       <td>
         <span th:switch="${todoForm.priority}">
-          <span th:case="'HIGH'">最優先</span>
-          <span th:case="'MEDIUM'">優先</span>
-          <span th:case="'LOW'">普通</span>
+          <span th:case="'HIGH'">高</span>
+          <span th:case="'MEDIUM'">中</span>
+          <span th:case="'LOW'">低</span>
           <span th:case="*">未設定</span>
         </span>
       </td>
@@ -87,7 +87,7 @@
       <input type="hidden" th:field="*{deadline}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
-      <button type="submit">修正</button>
+      <button type="submit">戻る</button>
     </form>
   </div>
 </body>
