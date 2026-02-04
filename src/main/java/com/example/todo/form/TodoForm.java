@@ -7,15 +7,15 @@ import java.time.LocalDate;
 public class TodoForm {
   private Long id;
 
-  @NotBlank(message = "登録者は必須です")
-  @Size(max = 50, message = "登録者は50文字以内で入力してください")
+  @NotBlank(message = "{todo.author.required}")
+  @Size(max = 50, message = "{todo.author.size}")
   private String author;
 
-  @NotBlank(message = "タイトルは必須です")
-  @Size(max = 100, message = "タイトルは100文字以内で入力してください")
+  @NotBlank(message = "{todo.title.required}")
+  @Size(max = 100, message = "{todo.title.size}")
   private String title;
 
-  @Size(max = 500, message = "詳細は500文字以内で入力してください")
+  @Size(max = 500, message = "{todo.detail.size}")
   private String detail;
   private String priority;
   private Long categoryId;

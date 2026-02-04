@@ -2,7 +2,7 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>500 Internal Server Error</title>
+  <title th:text="#{error.500.title}"></title>
   <style>
     :root {
       --bg: #070A12;
@@ -22,12 +22,12 @@
 </head>
 <body>
   <div class="card">
-    <h1>500 Internal Server Error</h1>
-    <p class="muted" th:text="|エラーが発生しました: ${path}|"></p>
+    <h1 th:text="#{error.500.title}"></h1>
+    <p class="muted" th:text="#{error.message(${path})}"></p>
     <p class="muted" th:text="|error: ${error}|"></p>
     <p class="muted" th:text="|message: ${message}|"></p>
     <pre class="muted" th:if="${trace}" th:text="${trace}"></pre>
-    <p><a th:href="@{/todos}">ToDo一覧へ戻る</a></p>
+    <p><a th:href="@{/todos}" th:text="#{nav.backToList}"></a></p>
   </div>
 </body>
 </html>

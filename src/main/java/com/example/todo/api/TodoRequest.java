@@ -6,15 +6,15 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public class TodoRequest {
-  @NotBlank(message = "creator is required")
-  @Size(max = 100, message = "creator must be <= 100 chars")
+  @NotBlank(message = "{todo.creator.required}")
+  @Size(max = 100, message = "{todo.creator.size}")
   private String creator;
 
-  @NotBlank(message = "title is required")
-  @Size(max = 200, message = "title must be <= 200 chars")
+  @NotBlank(message = "{todo.title.required}")
+  @Size(max = 200, message = "{todo.title.api.size}")
   private String title;
 
-  @Size(max = 1000, message = "detail must be <= 1000 chars")
+  @Size(max = 1000, message = "{todo.detail.api.size}")
   private String detail;
 
   private String status;

@@ -2,7 +2,7 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>ToDo登録確認</title>
+  <title th:text="#{todo.form.confirm.title}"></title>
   <style>
     :root {
       --bg: #070A12;
@@ -23,43 +23,43 @@
   </style>
 </head>
 <body>
-  <h1>ToDo登録確認</h1>
-  <p>以下の内容で登録します。</p>
+  <h1 th:text="#{todo.form.confirm.title}"></h1>
+  <p th:text="#{todo.form.confirm.message}"></p>
 
   <table>
     <tr>
-      <th>登録者</th>
+      <th th:text="#{todo.field.creator}"></th>
       <td th:text="${todoForm.author}"></td>
     </tr>
     <tr>
-      <th>タイトル</th>
+      <th th:text="#{todo.field.title}"></th>
       <td th:text="${todoForm.title}"></td>
     </tr>
     <tr>
-      <th>カテゴリ</th>
+      <th th:text="#{todo.field.category}"></th>
       <td>
-        <span th:if="${todoForm.categoryId == null}">未設定</span>
+        <span th:if="${todoForm.categoryId == null}" th:text="#{todo.label.unset}"></span>
         <span th:if="${todoForm.categoryId != null}"
               th:each="c : ${categories}"
               th:text="${c.id == todoForm.categoryId} ? ${c.name} : ''"></span>
       </td>
     </tr>
     <tr>
-      <th>期限日</th>
+      <th th:text="#{todo.field.deadline}"></th>
       <td th:text="${todoForm.deadline != null ? #temporals.format(todoForm.deadline, 'yyyy-MM-dd') : '未設定'}"></td>
     </tr>
     <tr>
-      <th>詳細</th>
+      <th th:text="#{todo.field.detail}"></th>
       <td th:text="${todoForm.detail}"></td>
     </tr>
     <tr>
-      <th>優先度</th>
+      <th th:text="#{todo.field.priority}"></th>
       <td>
         <span th:switch="${todoForm.priority}">
-          <span th:case="'HIGH'">最優先</span>
-          <span th:case="'MEDIUM'">優先</span>
-          <span th:case="'LOW'">普通</span>
-          <span th:case="*">未設定</span>
+          <span th:case="'HIGH'" th:text="#{todo.priority.high}"></span>
+          <span th:case="'MEDIUM'" th:text="#{todo.priority.medium}"></span>
+          <span th:case="'LOW'" th:text="#{todo.priority.low}"></span>
+          <span th:case="*" th:text="#{todo.label.unset}"></span>
         </span>
       </td>
     </tr>
@@ -75,7 +75,7 @@
       <input type="hidden" th:field="*{deadline}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
-      <button type="submit">登録</button>
+      <button type="submit" th:text="#{todo.action.submit}"></button>
     </form>
 
     <form th:action="@{/todos/back}" method="post" th:object="${todoForm}">
@@ -87,7 +87,7 @@
       <input type="hidden" th:field="*{deadline}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
-      <button type="submit">戻る</button>
+      <button type="submit" th:text="#{todo.action.back}"></button>
     </form>
   </div>
 </body>
