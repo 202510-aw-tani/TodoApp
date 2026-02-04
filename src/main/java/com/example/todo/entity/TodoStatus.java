@@ -5,6 +5,14 @@ public enum TodoStatus {
   COMPLETE,
   HOLD;
 
+  public String getLabel() {
+    return switch (this) {
+      case COMPLETE -> "完了";
+      case HOLD -> "未完了";
+      case IN_PROGRESS -> "進行中";
+    };
+  }
+
   public static TodoStatus from(String value) {
     if (value == null) {
       return IN_PROGRESS;

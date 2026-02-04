@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.todo.repository.TodoAttachmentMapper">
+  <resultMap id="TodoAttachmentMap" type="com.example.todo.entity.TodoAttachment">
+    <id property="id" column="id" />
+    <result property="todoId" column="todo_id" />
+    <result property="originalFilename" column="original_filename" />
+    <result property="storedFilename" column="stored_filename" />
+    <result property="contentType" column="content_type" />
+    <result property="size" column="size" />
+    <result property="createdAt" column="created_at" />
+  </resultMap>
+
+  <insert id="insert" parameterType="com.example.todo.entity.TodoAttachment" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO todo_attachments (todo_id, original_filename, stored_filename, content_type, size, created_at)
+    VALUES (#{todoId}, #{originalFilename}, #{storedFilename}, #{contentType}, #{size}, CURRENT_TIMESTAMP)
+  </insert>
+
+  <select id="findById" resultMap="TodoAttachmentMap">
+    SELECT id, todo_id, original_filename, stored_filename, content_type, size, created_at
+    FROM todo_attachments
+    WHERE id = #{id}
+  </select>
+
+  <select id="findByTodoId" resultMap="TodoAttachmentMap">
+    SELECT id, todo_id, original_filename, stored_filename, content_type, size, created_at
+    FROM todo_attachments
+    WHERE todo_id = #{todoId}
+    ORDER BY created_at DESC, id DESC
+  </select>
+
+  <delete id="deleteById">
+    DELETE FROM todo_attachments
+    WHERE id = #{id}
+  </delete>
+</mapper>

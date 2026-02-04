@@ -46,6 +46,14 @@
     .badge.complete { color: #2DFF9A; background: rgba(45, 255, 154, 0.12); border-color: rgba(45, 255, 154, 0.45); }
     .badge.hold { color: #FFB84D; background: rgba(255, 184, 77, 0.12); border-color: rgba(255, 184, 77, 0.45); }
     .badge.progress { color: #A7B0D6; background: rgba(167, 176, 214, 0.10); border-color: rgba(167, 176, 214, 0.35); }
+    .badge-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font: inherit;
+      padding: 2px 8px;
+    }
+    .badge-btn:hover { filter: brightness(1.08); }
     .completed-row { background: #F1FFF9; }
     .overdue { background: #FFEFF2; }
     .warning { background: #FFF7DB; }
@@ -249,28 +257,47 @@
           <span th:if="${todo.category == null}">未設定</span>
         </td>
         <td>
-          <span class="badge priority-high" th:if="${todo.priority != null and todo.priority.name() == 'HIGH'}">高</span>
-          <span class="badge priority-medium" th:if="${todo.priority != null and todo.priority.name() == 'MEDIUM'}">中</span>
-          <span class="badge priority-low" th:unless="${todo.priority != null and (todo.priority.name() == 'HIGH' or todo.priority.name() == 'MEDIUM')}">低</span>
+          <form th:action="@{/todos/{id}/priority(id=${todo.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" name="keyword" th:value="${keyword}" />
+            <input type="hidden" name="creator" th:value="${creator}" />
+            <input type="hidden" name="categoryId" th:value="${categoryId}" />
+            <input type="hidden" name="sort" th:value="${sort}" />
+            <input type="hidden" name="direction" th:value="${direction}" />
+            <button type="submit" class="badge badge-btn priority-high"
+                    th:if="${todo.priority != null and todo.priority.name() == 'HIGH'}"
+                    title="クリックで変更">★ 最優先</button>
+            <button type="submit" class="badge badge-btn priority-medium"
+                    th:if="${todo.priority != null and todo.priority.name() == 'MEDIUM'}"
+                    title="クリックで変更">◆ 優先</button>
+            <button type="submit" class="badge badge-btn priority-low"
+                    th:unless="${todo.priority != null and (todo.priority.name() == 'HIGH' or todo.priority.name() == 'MEDIUM')}"
+                    title="クリックで変更">・ 普通</button>
+          </form>
         </td>
         <td th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy-MM-dd') : '-'}"></td>
         <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
         <td>
-          <span class="badge complete" th:if="${todo.status != null and todo.status.name() == 'COMPLETE'}">完了</span>
-          <span class="badge hold" th:if="${todo.status != null and todo.status.name() == 'HOLD'}">保留</span>
-          <span class="badge progress" th:unless="${todo.status != null and (todo.status.name() == 'COMPLETE' or todo.status.name() == 'HOLD')}">進行中</span>
+          <form th:action="@{/todos/{id}/status(id=${todo.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" name="keyword" th:value="${keyword}" />
+            <input type="hidden" name="creator" th:value="${creator}" />
+            <input type="hidden" name="categoryId" th:value="${categoryId}" />
+            <input type="hidden" name="sort" th:value="${sort}" />
+            <input type="hidden" name="direction" th:value="${direction}" />
+            <button type="submit" class="badge badge-btn complete"
+                    th:if="${todo.status != null and todo.status.name() == 'COMPLETE'}"
+                    title="クリックで変更">✔ 完了</button>
+            <button type="submit" class="badge badge-btn hold"
+                    th:if="${todo.status != null and todo.status.name() == 'HOLD'}"
+                    title="クリックで変更">✖ 未完了</button>
+            <button type="submit" class="badge badge-btn progress"
+                    th:unless="${todo.status != null and (todo.status.name() == 'COMPLETE' or todo.status.name() == 'HOLD')}"
+                    title="クリックで変更">… 進行中</button>
+          </form>
         </td>
         <td>
           <div class="actions">
-            <form th:action="@{/todos/{id}/status(id=${todo.id})}" method="post">
-              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-              <input type="hidden" name="keyword" th:value="${keyword}" />
-              <input type="hidden" name="creator" th:value="${creator}" />
-              <input type="hidden" name="categoryId" th:value="${categoryId}" />
-              <input type="hidden" name="sort" th:value="${sort}" />
-              <input type="hidden" name="direction" th:value="${direction}" />
-              <button type="submit" class="btn btn-primary">ステータス更新</button>
-            </form>
             <a th:href="@{/todos/{id}/edit(id=${todo.id})}" class="btn btn-secondary">編集</a>
             <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post">
               <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />

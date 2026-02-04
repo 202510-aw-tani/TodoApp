@@ -56,9 +56,9 @@
       <th>優先度</th>
       <td>
         <span th:switch="${todoForm.priority}">
-          <span th:case="'HIGH'">高</span>
-          <span th:case="'MEDIUM'">中</span>
-          <span th:case="'LOW'">低</span>
+          <span th:case="'HIGH'">最優先</span>
+          <span th:case="'MEDIUM'">優先</span>
+          <span th:case="'LOW'">普通</span>
           <span th:case="*">未設定</span>
         </span>
       </td>

@@ -158,6 +158,15 @@
     </if>
   </update>
 
+  <update id="updatePriority">
+    UPDATE todos
+    SET priority = #{priority}
+    WHERE id = #{id}
+    <if test="userId != null">
+      AND user_id = #{userId}
+    </if>
+  </update>
+
   <delete id="deleteById" parameterType="long">
     DELETE FROM todos
     WHERE id = #{id}

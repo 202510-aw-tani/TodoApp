@@ -42,6 +42,11 @@ public interface TodoMapper {
 
   int deleteByIds(@Param("ids") List<Long> ids, @Param("userId") Long userId);
 
+  int updatePriority(
+      @Param("id") Long id,
+      @Param("userId") Long userId,
+      @Param("priority") com.example.todo.entity.TodoPriority priority);
+
   int updateStatus(
       @Param("id") Long id,
       @Param("userId") Long userId,

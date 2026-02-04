@@ -5,6 +5,8 @@ import com.example.todo.entity.TodoPriority;
 import com.example.todo.form.TodoForm;
 import com.example.todo.security.CustomUserPrincipal;
 import com.example.todo.service.CategoryService;
+import com.example.todo.service.FileStorageService;
+import com.example.todo.service.TodoAttachmentService;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,16 +34,25 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 @RequestMapping
 public class TodoController {
   private final TodoService todoService;
   private final CategoryService categoryService;
+  private final TodoAttachmentService todoAttachmentService;
+  private final FileStorageService fileStorageService;
 
-  public TodoController(TodoService todoService, CategoryService categoryService) {
+  public TodoController(
+      TodoService todoService,
+      CategoryService categoryService,
+      TodoAttachmentService todoAttachmentService,
+      FileStorageService fileStorageService) {
     this.todoService = todoService;
     this.categoryService = categoryService;
+    this.todoAttachmentService = todoAttachmentService;
+    this.fileStorageService = fileStorageService;
   }
 
   @GetMapping("/")
@@ -166,6 +178,7 @@ public class TodoController {
       Model model) {
     Todo todo = loadTodoForAccess(id, principal, authentication);
     model.addAttribute("todo", todo);
+    model.addAttribute("attachments", todoAttachmentService.findByTodoId(todo.getId()));
     return "detail";
   }
 
@@ -205,7 +218,7 @@ public class TodoController {
           .append(',')
           .append(csv(todo.getCreator()))
           .append(',')
-          .append(csv(todo.getStatus() == null ? "" : todo.getStatus().name()))
+          .append(csv(todo.getStatus() == null ? "" : todo.getStatus().getLabel()))
           .append(',')
           .append(csv(formatDate(todo.getCreatedAt(), dateTimeFormatter)))
           .append('\n');
@@ -271,6 +284,81 @@ public class TodoController {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
     todoService.cycleStatus(id, scopeUserId);
+    String redirect = "redirect:/todos";
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, null);
+    return query.isEmpty() ? redirect : redirect + "?" + query;
+  }
+
+  @PostMapping("/todos/{id}/attachments")
+  public String uploadAttachment(
+      @PathVariable("id") Long id,
+      @RequestParam("file") MultipartFile file,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Authentication authentication,
+      RedirectAttributes redirectAttributes) {
+    Todo todo = loadTodoForAccess(id, principal, authentication);
+    if (file == null || file.isEmpty()) {
+      redirectAttributes.addFlashAttribute("attachmentError", "ファイルを選択してください。");
+      redirectAttributes.addAttribute("id", todo.getId());
+      return "redirect:/todos/{id}";
+    }
+    todoAttachmentService.addAttachment(todo.getId(), file);
+    redirectAttributes.addAttribute("id", todo.getId());
+    return "redirect:/todos/{id}";
+  }
+
+  @GetMapping("/todos/{todoId}/attachments/{attachmentId}")
+  public ResponseEntity<Resource> downloadAttachment(
+      @PathVariable("todoId") Long todoId,
+      @PathVariable("attachmentId") Long attachmentId,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Authentication authentication) {
+    Todo todo = loadTodoForAccess(todoId, principal, authentication);
+    var attachment = todoAttachmentService.findById(attachmentId);
+    if (attachment == null || !attachment.getTodoId().equals(todo.getId())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    Resource resource = fileStorageService.loadAsResource(attachment.getStoredFilename());
+    String safeFilename = fileStorageService.sanitizeFilename(attachment.getOriginalFilename());
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+        .header(HttpHeaders.CONTENT_DISPOSITION,
+            "attachment; filename=\"" + UriUtils.encode(safeFilename, StandardCharsets.UTF_8) + "\"")
+        .body(resource);
+  }
+
+  @PostMapping("/todos/{todoId}/attachments/{attachmentId}/delete")
+  public String deleteAttachment(
+      @PathVariable("todoId") Long todoId,
+      @PathVariable("attachmentId") Long attachmentId,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Authentication authentication,
+      RedirectAttributes redirectAttributes) {
+    Todo todo = loadTodoForAccess(todoId, principal, authentication);
+    var attachment = todoAttachmentService.findById(attachmentId);
+    if (attachment == null || !attachment.getTodoId().equals(todo.getId())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    todoAttachmentService.deleteAttachment(attachmentId);
+    redirectAttributes.addAttribute("id", todo.getId());
+    return "redirect:/todos/{id}";
+  }
+
+  @PostMapping("/todos/{id}/priority")
+  public String cyclePriority(
+      @PathVariable("id") Long id,
+      @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "creator", required = false) String creator,
+      @RequestParam(name = "categoryId", required = false) Long categoryId,
+      @RequestParam(name = "sort", required = false) String sort,
+      @RequestParam(name = "direction", required = false) String direction,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Authentication authentication) {
+    Long scopeUserId = resolveScopeUserId(principal, authentication);
+    if (todoService.findById(id, scopeUserId).isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+    todoService.cyclePriority(id, scopeUserId);
     String redirect = "redirect:/todos";
     String query = buildQuery(keyword, creator, categoryId, sort, direction, null);
     return query.isEmpty() ? redirect : redirect + "?" + query;

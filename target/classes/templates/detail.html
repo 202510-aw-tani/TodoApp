@@ -54,9 +54,9 @@
         <th>優先度</th>
         <td>
           <span th:switch="${todo.priority}">
-            <span th:case="T(com.example.todo.entity.TodoPriority).HIGH">高</span>
-            <span th:case="T(com.example.todo.entity.TodoPriority).MEDIUM">中</span>
-            <span th:case="T(com.example.todo.entity.TodoPriority).LOW">低</span>
+            <span th:case="T(com.example.todo.entity.TodoPriority).HIGH">最優先</span>
+            <span th:case="T(com.example.todo.entity.TodoPriority).MEDIUM">優先</span>
+            <span th:case="T(com.example.todo.entity.TodoPriority).LOW">普通</span>
             <span th:case="*">未設定</span>
           </span>
         </td>
@@ -70,7 +70,7 @@
         <td>
           <span th:switch="${todo.status}">
             <span th:case="T(com.example.todo.entity.TodoStatus).COMPLETE">完了</span>
-            <span th:case="T(com.example.todo.entity.TodoStatus).HOLD">保留</span>
+            <span th:case="T(com.example.todo.entity.TodoStatus).HOLD">未完了</span>
             <span th:case="T(com.example.todo.entity.TodoStatus).IN_PROGRESS">進行中</span>
             <span th:case="*">未設定</span>
           </span>
