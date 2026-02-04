@@ -54,9 +54,9 @@
         <th>優先度</th>
         <td>
           <span th:switch="${todo.priority}">
-            <span th:case="T(com.example.todo.entity.TodoPriority).HIGH">最優先</span>
-            <span th:case="T(com.example.todo.entity.TodoPriority).MEDIUM">優先</span>
-            <span th:case="T(com.example.todo.entity.TodoPriority).LOW">普通</span>
+            <span th:case="'HIGH'">最優先</span>
+            <span th:case="'MEDIUM'">優先</span>
+            <span th:case="'LOW'">普通</span>
             <span th:case="*">未設定</span>
           </span>
         </td>
@@ -69,9 +69,9 @@
         <th>ステータス</th>
         <td>
           <span th:switch="${todo.status}">
-            <span th:case="T(com.example.todo.entity.TodoStatus).COMPLETE">完了</span>
-            <span th:case="T(com.example.todo.entity.TodoStatus).HOLD">未完了</span>
-            <span th:case="T(com.example.todo.entity.TodoStatus).IN_PROGRESS">進行中</span>
+            <span th:case="'COMPLETE'">完了</span>
+            <span th:case="'HOLD'">未完了</span>
+            <span th:case="'IN_PROGRESS'">進行中</span>
             <span th:case="*">未設定</span>
           </span>
         </td>
@@ -85,6 +85,30 @@
         <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
       </tr>
     </table>
+
+    <h2>添付ファイル</h2>
+    <div th:if="${attachmentError}" style="color: #FF5A5F; margin: 8px 0;" th:text="${attachmentError}"></div>
+    <form th:action="@{/todos/{id}/attachments(id=${todo.id})}" method="post" enctype="multipart/form-data">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+      <input type="file" name="file" />
+      <button type="submit" class="btn btn-secondary">アップロード</button>
+    </form>
+
+    <div style="margin-top: 12px;">
+      <div th:if="${#lists.isEmpty(attachments)}">添付ファイルはありません。</div>
+      <ul th:if="${!#lists.isEmpty(attachments)}">
+        <li th:each="att : ${attachments}">
+          <a th:href="@{/todos/{todoId}/attachments/{attachmentId}(todoId=${todo.id}, attachmentId=${att.id})}"
+             th:text="${att.originalFilename}"></a>
+          <span th:text="| (${att.size} bytes)|"></span>
+          <form th:action="@{/todos/{todoId}/attachments/{attachmentId}/delete(todoId=${todo.id}, attachmentId=${att.id})}"
+                method="post" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" class="btn btn-secondary" onclick="return confirm('添付ファイルを削除しますか？');">削除</button>
+          </form>
+        </li>
+      </ul>
+    </div>
 
     <div class="actions">
       <a class="btn btn-secondary" th:href="@{/todos}">一覧へ戻る</a>
