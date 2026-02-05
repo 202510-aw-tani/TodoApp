@@ -5,10 +5,13 @@ import com.example.todo.entity.TodoPriority;
 import com.example.todo.entity.TodoStatus;
 import com.example.todo.exception.TodoNotFoundException;
 import com.example.todo.security.CustomUserPrincipal;
+import com.example.todo.service.AsyncMailService;
+import com.example.todo.service.AsyncTaskFacade;
 import com.example.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
+import java.util.concurrent.TimeoutException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,9 +31,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/todos")
 public class TodoApiController {
   private final TodoService todoService;
+  private final AsyncMailService asyncMailService;
+  private final AsyncTaskFacade asyncTaskFacade;
 
-  public TodoApiController(TodoService todoService) {
+  public TodoApiController(
+      TodoService todoService,
+      AsyncMailService asyncMailService,
+      AsyncTaskFacade asyncTaskFacade) {
     this.todoService = todoService;
+    this.asyncMailService = asyncMailService;
+    this.asyncTaskFacade = asyncTaskFacade;
   }
 
   @GetMapping
@@ -104,6 +114,34 @@ public class TodoApiController {
         .orElseThrow(() -> new TodoNotFoundException("Todo not found: " + id));
     todoService.deleteById(existing.getId(), scopeUserId);
     return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/async/report")
+  public ResponseEntity<ApiResponse<String>> generateReport(
+      @RequestParam(name = "timeoutMs", required = false, defaultValue = "2000") long timeoutMs,
+      @AuthenticationPrincipal CustomUserPrincipal principal) {
+    Long userId = requireUserId(principal);
+    try {
+      String report = asyncTaskFacade.generateReportWithTimeout(userId, timeoutMs);
+      return ResponseEntity.ok(ApiResponse.success("ok", report));
+    } catch (TimeoutException ex) {
+      return ResponseEntity.status(408).body(ApiResponse.failure("timeout"));
+    } catch (IllegalStateException ex) {
+      return ResponseEntity.internalServerError().body(ApiResponse.failure("failed"));
+    }
+  }
+
+  @PostMapping("/async/email")
+  public ResponseEntity<ApiResponse<String>> sendEmail(
+      @RequestParam("todoId") Long todoId,
+      @RequestParam("to") String to,
+      @AuthenticationPrincipal CustomUserPrincipal principal,
+      Authentication authentication) {
+    Long scopeUserId = resolveScopeUserId(principal, authentication);
+    Todo existing = todoService.findById(todoId, scopeUserId)
+        .orElseThrow(() -> new TodoNotFoundException("Todo not found: " + todoId));
+    asyncMailService.sendTodoNotification(existing.getId(), to);
+    return ResponseEntity.accepted().body(ApiResponse.success("accepted", "queued"));
   }
 
   private Todo toEntity(TodoRequest request) {
