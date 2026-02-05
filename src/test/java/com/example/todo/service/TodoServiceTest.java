@@ -27,9 +27,6 @@ class TodoServiceTest {
   @Mock
   private TodoHistoryMapper todoHistoryMapper;
 
-  @Mock
-  private AuditLogService auditLogService;
-
   @InjectMocks
   private TodoService todoService;
 
@@ -57,7 +54,6 @@ class TodoServiceTest {
 
     todoService.cycleStatus(10L, 1L);
 
-    verify(auditLogService).record(eq("TODO_STATUS_CYCLE"), eq(10L), eq(1L), any());
     verify(todoMapper).updateStatus(10L, 1L, TodoStatus.COMPLETE);
     verify(todoHistoryMapper).insert(any());
   }

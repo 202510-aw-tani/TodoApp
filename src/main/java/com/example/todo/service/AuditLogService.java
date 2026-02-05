@@ -2,6 +2,7 @@ package com.example.todo.service;
 
 import com.example.todo.entity.AuditLog;
 import com.example.todo.repository.AuditLogMapper;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,15 +16,18 @@ public class AuditLogService {
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
-  public void record(String action, Long todoId, Long userId, String detail) {
-    AuditLog log = new AuditLog();
-    log.setAction(action);
-    log.setTodoId(todoId);
-    log.setUserId(userId);
-    log.setDetail(detail);
+  public void record(AuditLog log) {
     int inserted = auditLogMapper.insert(log);
     if (inserted != 1) {
-      throw new IllegalStateException("Failed to insert audit log for action: " + action);
+      throw new IllegalStateException("Failed to insert audit log.");
     }
+  }
+
+  @Transactional(readOnly = true)
+  public List<AuditLog> search(String action, String entityType, Long userId, int page, int size) {
+    int safePage = Math.max(page, 1);
+    int safeSize = Math.max(size, 1);
+    int offset = (safePage - 1) * safeSize;
+    return auditLogMapper.search(action, entityType, userId, safeSize, offset);
   }
 }

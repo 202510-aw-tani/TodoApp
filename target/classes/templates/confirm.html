@@ -39,9 +39,16 @@
       <th th:text="#{todo.field.category}"></th>
       <td>
         <span th:if="${todoForm.categoryId == null}" th:text="#{todo.label.unset}"></span>
-        <span th:if="${todoForm.categoryId != null}"
-              th:each="c : ${categories}"
-              th:text="${c.id == todoForm.categoryId} ? (c.name == '仕事' ? #messages.msg('category.work') : (c.name == '家庭' ? #messages.msg('category.home') : (c.name == '学習' ? #messages.msg('category.study') : c.name))) : ''"></span>
+        <span th:if="${todoForm.categoryId != null}">
+          <span th:each="c : ${categories}" th:if="${c.id == todoForm.categoryId}">
+            <span th:switch="${c.name}">
+              <span th:case="'仕事'" th:text="#{category.work}"></span>
+              <span th:case="'家庭'" th:text="#{category.home}"></span>
+              <span th:case="'学習'" th:text="#{category.study}"></span>
+              <span th:case="*" th:text="${c.name}"></span>
+            </span>
+          </span>
+        </span>
       </td>
     </tr>
     <tr>

@@ -1,5 +1,6 @@
 package com.example.todo.service;
 
+import com.example.todo.audit.Auditable;
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoHistory;
 import com.example.todo.entity.TodoPriority;
@@ -21,15 +22,12 @@ import org.springframework.util.StringUtils;
 public class TodoService {
   private final TodoMapper todoMapper;
   private final TodoHistoryMapper todoHistoryMapper;
-  private final AuditLogService auditLogService;
 
   public TodoService(
       TodoMapper todoMapper,
-      TodoHistoryMapper todoHistoryMapper,
-      AuditLogService auditLogService) {
+      TodoHistoryMapper todoHistoryMapper) {
     this.todoMapper = todoMapper;
     this.todoHistoryMapper = todoHistoryMapper;
-    this.auditLogService = auditLogService;
   }
 
   @Transactional(readOnly = true)
@@ -78,8 +76,8 @@ public class TodoService {
     return Optional.ofNullable(todoMapper.findById(id, userId));
   }
 
+  @Auditable(action = "TODO_SAVE", entityType = "TODO")
   public Todo save(Todo todo) {
-    auditLogService.record("TODO_SAVE", todo.getId(), todo.getUserId(), "save requested");
     if (todo.getId() == null) {
       if (todo.getStatus() == null) {
         todo.setStatus(TodoStatus.IN_PROGRESS);
@@ -114,8 +112,8 @@ public class TodoService {
     return todo;
   }
 
+  @Auditable(action = "TODO_DELETE", entityType = "TODO")
   public void deleteById(Long id, Long userId) {
-    auditLogService.record("TODO_DELETE", id, userId, "delete requested");
     Todo existing = todoMapper.findById(id, userId);
     if (existing != null) {
       insertHistory(existing, "DELETED");
@@ -123,11 +121,11 @@ public class TodoService {
     todoMapper.deleteById(id, userId);
   }
 
+  @Auditable(action = "TODO_BULK_DELETE", entityType = "TODO")
   public void deleteByIds(List<Long> ids, Long userId) {
     if (ids == null || ids.isEmpty()) {
       return;
     }
-    auditLogService.record("TODO_BULK_DELETE", null, userId, "bulk delete requested");
     for (Long id : ids) {
       Todo existing = todoMapper.findById(id, userId);
       if (existing != null) {
@@ -137,8 +135,8 @@ public class TodoService {
     todoMapper.deleteByIds(ids, userId);
   }
 
+  @Auditable(action = "TODO_STATUS_CYCLE", entityType = "TODO")
   public void cycleStatus(Long id, Long userId) {
-    auditLogService.record("TODO_STATUS_CYCLE", id, userId, "status cycle requested");
     Todo todo = todoMapper.findById(id, userId);
     if (todo == null) {
       return;
@@ -149,8 +147,8 @@ public class TodoService {
     insertHistory(todo, "STATUS_CHANGED");
   }
 
+  @Auditable(action = "TODO_PRIORITY_CYCLE", entityType = "TODO")
   public void cyclePriority(Long id, Long userId) {
-    auditLogService.record("TODO_PRIORITY_CYCLE", id, userId, "priority cycle requested");
     Todo todo = todoMapper.findById(id, userId);
     if (todo == null) {
       return;

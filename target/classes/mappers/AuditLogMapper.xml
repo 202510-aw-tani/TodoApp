@@ -4,8 +4,52 @@
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.example.todo.repository.AuditLogMapper">
+  <resultMap id="AuditLogMap" type="com.example.todo.entity.AuditLog">
+    <id property="id" column="id" />
+    <result property="action" column="action" />
+    <result property="entityType" column="entity_type" />
+    <result property="entityId" column="entity_id" />
+    <result property="userId" column="user_id" />
+    <result property="oldValue" column="old_value" />
+    <result property="newValue" column="new_value" />
+    <result property="ipAddress" column="ip_address" />
+    <result property="createdAt" column="created_at" />
+  </resultMap>
+
   <insert id="insert" parameterType="com.example.todo.entity.AuditLog" useGeneratedKeys="true" keyProperty="id">
-    INSERT INTO audit_logs (action, todo_id, user_id, detail, created_at)
-    VALUES (#{action}, #{todoId}, #{userId}, #{detail}, CURRENT_TIMESTAMP)
+    INSERT INTO audit_logs (action, entity_type, entity_id, user_id, old_value, new_value, ip_address, created_at)
+    VALUES (#{action}, #{entityType}, #{entityId}, #{userId}, #{oldValue}, #{newValue}, #{ipAddress}, CURRENT_TIMESTAMP)
   </insert>
+
+  <select id="search" resultMap="AuditLogMap">
+    SELECT id, action, entity_type, entity_id, user_id, old_value, new_value, ip_address, created_at
+    FROM audit_logs
+    <where>
+      <if test="action != null and action != ''">
+        action = #{action}
+      </if>
+      <if test="entityType != null and entityType != ''">
+        <choose>
+          <when test="action != null and action != ''">
+            AND entity_type = #{entityType}
+          </when>
+          <otherwise>
+            entity_type = #{entityType}
+          </otherwise>
+        </choose>
+      </if>
+      <if test="userId != null">
+        <choose>
+          <when test="(action != null and action != '') or (entityType != null and entityType != '')">
+            AND user_id = #{userId}
+          </when>
+          <otherwise>
+            user_id = #{userId}
+          </otherwise>
+        </choose>
+      </if>
+    </where>
+    ORDER BY created_at DESC, id DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
 </mapper>

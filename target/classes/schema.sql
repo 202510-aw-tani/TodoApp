@@ -38,9 +38,12 @@ CREATE TABLE IF NOT EXISTS todo_histories (
 CREATE TABLE IF NOT EXISTS audit_logs (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   action VARCHAR(50) NOT NULL,
-  todo_id BIGINT,
+  entity_type VARCHAR(50) NOT NULL,
+  entity_id BIGINT,
   user_id BIGINT,
-  detail VARCHAR(500),
+  old_value CLOB,
+  new_value CLOB,
+  ip_address VARCHAR(100),
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
