@@ -46,6 +46,7 @@
       font-size: 0.78em;
       line-height: 1.2;
       border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left-width: 4px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       text-decoration: none;
@@ -57,18 +58,18 @@
     }
     .todo-chip:hover { filter: brightness(1.1); }
     .todo-more { color: var(--text-sub); font-size: 0.75em; margin-top: 4px; }
-    .c0 { border-color: #33F6FF; background: rgba(51, 246, 255, 0.12); color: #C7FDFF; }
-    .c1 { border-color: #FF3DCC; background: rgba(255, 61, 204, 0.12); color: #FFD1F2; }
-    .c2 { border-color: #9D5CFF; background: rgba(157, 92, 255, 0.12); color: #E3D1FF; }
-    .c3 { border-color: #FF8A3D; background: rgba(255, 138, 61, 0.14); color: #FFD9C2; }
-    .c4 { border-color: #2DFF9A; background: rgba(45, 255, 154, 0.12); color: #C8FFE6; }
-    .c5 { border-color: #FFD84D; background: rgba(255, 216, 77, 0.14); color: #FFF3C4; }
-    .c6 { border-color: #7ED3FF; background: rgba(126, 211, 255, 0.14); color: #D8F2FF; }
-    .c7 { border-color: #FF5A5F; background: rgba(255, 90, 95, 0.14); color: #FFD0D2; }
-    .c8 { border-color: #6EE7B7; background: rgba(110, 231, 183, 0.14); color: #D7FBEA; }
-    .c9 { border-color: #A78BFA; background: rgba(167, 139, 250, 0.14); color: #E9DEFF; }
-    .c10 { border-color: #F472B6; background: rgba(244, 114, 182, 0.14); color: #FFD9EC; }
-    .c11 { border-color: #60A5FA; background: rgba(96, 165, 250, 0.14); color: #D7E8FF; }
+    .c0 { border-color: #33F6FF !important; background: rgba(51, 246, 255, 0.12) !important; color: #C7FDFF !important; }
+    .c1 { border-color: #FF3DCC !important; background: rgba(255, 61, 204, 0.12) !important; color: #FFD1F2 !important; }
+    .c2 { border-color: #9D5CFF !important; background: rgba(157, 92, 255, 0.12) !important; color: #E3D1FF !important; }
+    .c3 { border-color: #FF8A3D !important; background: rgba(255, 138, 61, 0.14) !important; color: #FFD9C2 !important; }
+    .c4 { border-color: #2DFF9A !important; background: rgba(45, 255, 154, 0.12) !important; color: #C8FFE6 !important; }
+    .c5 { border-color: #FFD84D !important; background: rgba(255, 216, 77, 0.14) !important; color: #FFF3C4 !important; }
+    .c6 { border-color: #7ED3FF !important; background: rgba(126, 211, 255, 0.14) !important; color: #D8F2FF !important; }
+    .c7 { border-color: #FF5A5F !important; background: rgba(255, 90, 95, 0.14) !important; color: #FFD0D2 !important; }
+    .c8 { border-color: #6EE7B7 !important; background: rgba(110, 231, 183, 0.14) !important; color: #D7FBEA !important; }
+    .c9 { border-color: #A78BFA !important; background: rgba(167, 139, 250, 0.14) !important; color: #E9DEFF !important; }
+    .c10 { border-color: #F472B6 !important; background: rgba(244, 114, 182, 0.14) !important; color: #FFD9EC !important; }
+    .c11 { border-color: #60A5FA !important; background: rgba(96, 165, 250, 0.14) !important; color: #D7E8FF !important; }
     .badge {
       padding: 2px 8px;
       border-radius: 12px;
@@ -622,9 +623,12 @@
             const display = items.slice(0, maxPerDay);
             display.forEach((item) => {
               const chip = document.createElement('a');
-              chip.className = `todo-chip ${extractColorClass(item.colorKey) || 'c0'}`;
+              const colorClass = resolveColorClass(item);
+              chip.className = `todo-chip ${colorClass}`;
               chip.href = `/todos/${encodeURIComponent(item.id)}?returnTo=${encodeURIComponent(returnTo)}`;
               chip.textContent = item.title || '(no title)';
+              chip.dataset.colorKey = item.colorKey || '';
+              chip.dataset.assignee = item.assigneeUserId || '';
               cell.appendChild(chip);
             });
             if (items.length > maxPerDay) {
@@ -637,11 +641,32 @@
         })
         .catch(() => {});
 
+      function resolveColorClass(item) {
+        const fromKey = extractColorClass(item.colorKey);
+        if (fromKey) {
+          return fromKey;
+        }
+        const fromAssignee = extractColorClassFromAssignee(item.assigneeUserId);
+        return fromAssignee || 'c0';
+      }
+
       function extractColorClass(colorKey) {
         if (!colorKey) return '';
-        const match = colorKey.match(/:c(\\d+)$/);
+        const match = String(colorKey).trim().match(/:c(\\d+)$/);
         if (!match) return '';
         return `c${match[1]}`;
+      }
+
+      function extractColorClassFromAssignee(assignee) {
+        if (!assignee) return '';
+        const paletteSize = 12;
+        let hash = 0;
+        for (let i = 0; i < assignee.length; i += 1) {
+          hash = ((hash << 5) - hash) + assignee.charCodeAt(i);
+          hash |= 0;
+        }
+        const idx = Math.abs(hash) % paletteSize;
+        return `c${idx}`;
       }
     })();
   </script>

@@ -42,11 +42,11 @@ public class CalendarEventService {
   }
 
   private String resolveAssigneeId(Todo todo) {
-    if (todo.getUserId() != null) {
-      return "u-" + todo.getUserId();
-    }
     if (todo.getCreator() != null && !todo.getCreator().isBlank()) {
       return "creator-" + todo.getCreator();
+    }
+    if (todo.getUserId() != null) {
+      return "u-" + todo.getUserId();
     }
     return "unknown";
   }

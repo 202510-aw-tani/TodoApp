@@ -250,7 +250,7 @@ public class TodoController {
     DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     StringBuilder builder = new StringBuilder();
     builder.append("\uFEFF");
-    builder.append("ID,タイトル,登録者,ステータス,作成日\n");
+    builder.append("ID,タイトル,担当者,ステータス,作成日\\n");
     for (Todo todo : todos) {
       builder.append(csv(todo.getId()))
           .append(',')
