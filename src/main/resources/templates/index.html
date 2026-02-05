@@ -38,6 +38,33 @@
     .calendar th { background: var(--header-bg); color: var(--header-text); }
     .calendar .is-outside { opacity: 0.45; }
     .calendar .is-today { outline: 2px solid var(--header-accent); box-shadow: inset 0 0 0 1px rgba(51, 246, 255, 0.35); }
+    .calendar .cal-cell { min-height: 92px; }
+    .todo-chip {
+      margin-top: 4px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 0.78em;
+      line-height: 1.2;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .todo-more { color: var(--text-sub); font-size: 0.75em; margin-top: 4px; }
+    .c0 { border-color: #33F6FF; background: rgba(51, 246, 255, 0.12); color: #C7FDFF; }
+    .c1 { border-color: #FF3DCC; background: rgba(255, 61, 204, 0.12); color: #FFD1F2; }
+    .c2 { border-color: #9D5CFF; background: rgba(157, 92, 255, 0.12); color: #E3D1FF; }
+    .c3 { border-color: #FF8A3D; background: rgba(255, 138, 61, 0.14); color: #FFD9C2; }
+    .c4 { border-color: #2DFF9A; background: rgba(45, 255, 154, 0.12); color: #C8FFE6; }
+    .c5 { border-color: #FFD84D; background: rgba(255, 216, 77, 0.14); color: #FFF3C4; }
+    .c6 { border-color: #7ED3FF; background: rgba(126, 211, 255, 0.14); color: #D8F2FF; }
+    .c7 { border-color: #FF5A5F; background: rgba(255, 90, 95, 0.14); color: #FFD0D2; }
+    .c8 { border-color: #6EE7B7; background: rgba(110, 231, 183, 0.14); color: #D7FBEA; }
+    .c9 { border-color: #A78BFA; background: rgba(167, 139, 250, 0.14); color: #E9DEFF; }
+    .c10 { border-color: #F472B6; background: rgba(244, 114, 182, 0.14); color: #FFD9EC; }
+    .c11 { border-color: #60A5FA; background: rgba(96, 165, 250, 0.14); color: #D7E8FF; }
     .badge {
       padding: 2px 8px;
       border-radius: 12px;
@@ -403,7 +430,8 @@
       <span th:text="|${year}年${month}月|"></span>
       <a th:href="@{/todos(view='month', ym=${T(java.time.YearMonth).of(year, month).plusMonths(1)}, keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}">次月</a>
     </div>
-    <table id="calendar-root" class="calendar" data-view="month">
+    <table id="calendar-root" class="calendar" data-view="month"
+           th:attr="data-year=${year}, data-month=${month}">
       <thead>
         <tr>
           <th>日</th>
@@ -418,7 +446,9 @@
       <tbody>
         <tr th:each="week : ${monthMatrix}">
           <td th:each="cell : ${week}"
-              th:class="${(cell.outside ? 'is-outside ' : '') + (cell.today ? 'is-today' : '')}">
+              class="cal-cell"
+              th:attr="data-date=${cell.date}"
+              th:class="${'cal-cell ' + (cell.outside ? 'is-outside ' : '') + (cell.today ? 'is-today' : '')}">
             <div th:text="${cell.label}"></div>
           </td>
         </tr>
@@ -432,7 +462,8 @@
       <span th:text="|${#temporals.format(weekStartDate, 'yyyy-MM-dd')}〜${#temporals.format(weekEndDate, 'yyyy-MM-dd')}|"></span>
       <a th:href="@{/todos(view='week', weekStart=${weekStartDate.plusDays(7)}, keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}">次週</a>
     </div>
-    <table id="calendar-root" class="calendar" data-view="week">
+    <table id="calendar-root" class="calendar" data-view="week"
+           th:attr="data-week-start=${weekStartDate}">
       <thead>
         <tr>
           <th>日</th>
@@ -447,7 +478,9 @@
       <tbody>
         <tr>
           <td th:each="cell : ${weekDays}"
-              th:class="${cell.today ? 'is-today' : ''}">
+              class="cal-cell"
+              th:attr="data-date=${cell.date}"
+              th:class="${'cal-cell ' + (cell.today ? 'is-today' : '')}">
             <div th:text="${cell.label}"></div>
           </td>
         </tr>
@@ -507,6 +540,102 @@
           form.appendChild(input);
         });
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const calendar = document.getElementById('calendar-root');
+      if (!calendar) {
+        return;
+      }
+      const view = calendar.dataset.view;
+      const maxPerDay = 3;
+
+      function toOffsetISOString(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        const yyyy = date.getFullYear();
+        const mm = pad(date.getMonth() + 1);
+        const dd = pad(date.getDate());
+        const hh = pad(date.getHours());
+        const min = pad(date.getMinutes());
+        const ss = pad(date.getSeconds());
+        const offsetMinutes = -date.getTimezoneOffset();
+        const sign = offsetMinutes >= 0 ? '+' : '-';
+        const abs = Math.abs(offsetMinutes);
+        const oh = pad(Math.floor(abs / 60));
+        const om = pad(abs % 60);
+        return `${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}${sign}${oh}:${om}`;
+      }
+
+      function buildRange() {
+        if (view === 'month') {
+          const year = Number(calendar.dataset.year);
+          const month = Number(calendar.dataset.month);
+          const from = new Date(year, month - 1, 1, 0, 0, 0);
+          const to = new Date(year, month, 1, 0, 0, 0);
+          return { from, to };
+        }
+        if (view === 'week') {
+          const weekStart = calendar.dataset.weekStart;
+          const from = new Date(`${weekStart}T00:00:00`);
+          const to = new Date(from.getTime());
+          to.setDate(to.getDate() + 7);
+          return { from, to };
+        }
+        return null;
+      }
+
+      const range = buildRange();
+      if (!range) {
+        return;
+      }
+
+      const url = `/api/calendar/events?from=${encodeURIComponent(toOffsetISOString(range.from))}&to=${encodeURIComponent(toOffsetISOString(range.to))}`;
+
+      fetch(url)
+        .then((res) => {
+          if (!res.ok) {
+            return [];
+          }
+          return res.json();
+        })
+        .then((events) => {
+          const grouped = new Map();
+          events.forEach((ev) => {
+            if (!ev.date) return;
+            if (!grouped.has(ev.date)) {
+              grouped.set(ev.date, []);
+            }
+            grouped.get(ev.date).push(ev);
+          });
+
+          document.querySelectorAll('.cal-cell[data-date]').forEach((cell) => {
+            const date = cell.dataset.date;
+            const items = grouped.get(date) || [];
+            const display = items.slice(0, maxPerDay);
+            display.forEach((item) => {
+              const chip = document.createElement('div');
+              chip.className = `todo-chip ${extractColorClass(item.colorKey)}`;
+              chip.textContent = item.title || '(no title)';
+              cell.appendChild(chip);
+            });
+            if (items.length > maxPerDay) {
+              const more = document.createElement('div');
+              more.className = 'todo-more';
+              more.textContent = `+${items.length - maxPerDay}件`;
+              cell.appendChild(more);
+            }
+          });
+        })
+        .catch(() => {});
+
+      function extractColorClass(colorKey) {
+        if (!colorKey) return '';
+        const match = colorKey.match(/:c(\\d+)$/);
+        if (!match) return '';
+        return `c${match[1]}`;
+      }
     })();
   </script>
 </body>

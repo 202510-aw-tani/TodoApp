@@ -51,4 +51,9 @@ public interface TodoMapper {
       @Param("id") Long id,
       @Param("userId") Long userId,
       @Param("status") TodoStatus status);
+
+  List<Todo> findTodosWithDeadlineRange(
+      @Param("userId") Long userId,
+      @Param("fromDate") java.time.LocalDate fromDate,
+      @Param("toDate") java.time.LocalDate toDate);
 }
