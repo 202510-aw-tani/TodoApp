@@ -46,7 +46,7 @@
     </tr>
     <tr>
       <th th:text="#{todo.field.deadline}"></th>
-      <td th:text="${todoForm.deadline != null ? #temporals.format(todoForm.deadline, 'yyyy-MM-dd') : '未設定'}"></td>
+      <td th:text="${todoForm.deadline != null ? #temporals.format(todoForm.deadline, 'yyyy-MM-dd') : #messages.msg('todo.label.unset')}"></td>
     </tr>
     <tr>
       <th th:text="#{todo.field.detail}"></th>

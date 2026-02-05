@@ -282,7 +282,7 @@
                     >・ <span th:text="#{todo.priority.low}"></span></button>
           </form>
         </td>
-        <td th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy-MM-dd') : '-'}"></td>
+        <td th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy-MM-dd') : #messages.msg('todo.label.none')}"></td>
         <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
         <td>
           <form th:action="@{/todos/{id}/status(id=${todo.id})}" method="post">

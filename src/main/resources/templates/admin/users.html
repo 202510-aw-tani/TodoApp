@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
-  <title>ユーザー管理</title>
+  <title th:text="#{admin.users.title}"></title>
   <style>
     :root {
       --bg: #070A12;
@@ -27,17 +27,17 @@
   </style>
 </head>
 <body>
-  <h1>ユーザー管理</h1>
+  <h1 th:text="#{admin.users.title}"></h1>
   <div class="toolbar">
-    <a class="btn" th:href="@{/todos}">ToDo一覧へ</a>
+    <a class="btn" th:href="@{/todos}" th:text="#{nav.backToList}"></a>
   </div>
 
   <table>
     <thead>
       <tr>
         <th>ID</th>
-        <th>ユーザー名</th>
-        <th>ロール</th>
+        <th th:text="#{admin.users.username}"></th>
+        <th th:text="#{admin.users.role}"></th>
       </tr>
     </thead>
     <tbody>

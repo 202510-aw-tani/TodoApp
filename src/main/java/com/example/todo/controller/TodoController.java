@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.context.MessageSource;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
@@ -35,6 +36,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Controller
 @RequestMapping
@@ -43,16 +45,19 @@ public class TodoController {
   private final CategoryService categoryService;
   private final TodoAttachmentService todoAttachmentService;
   private final FileStorageService fileStorageService;
+  private final MessageSource messageSource;
 
   public TodoController(
       TodoService todoService,
       CategoryService categoryService,
       TodoAttachmentService todoAttachmentService,
-      FileStorageService fileStorageService) {
+      FileStorageService fileStorageService,
+      MessageSource messageSource) {
     this.todoService = todoService;
     this.categoryService = categoryService;
     this.todoAttachmentService = todoAttachmentService;
     this.fileStorageService = fileStorageService;
+    this.messageSource = messageSource;
   }
 
   @GetMapping("/")
@@ -298,7 +303,11 @@ public class TodoController {
       RedirectAttributes redirectAttributes) {
     Todo todo = loadTodoForAccess(id, principal, authentication);
     if (file == null || file.isEmpty()) {
-      redirectAttributes.addFlashAttribute("attachmentError", "ファイルを選択してください。");
+      String message = messageSource.getMessage(
+          "todo.attachments.select",
+          null,
+          LocaleContextHolder.getLocale());
+      redirectAttributes.addFlashAttribute("attachmentError", message);
       redirectAttributes.addAttribute("id", todo.getId());
       return "redirect:/todos/{id}";
     }
