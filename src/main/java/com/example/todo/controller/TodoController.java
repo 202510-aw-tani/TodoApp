@@ -10,11 +10,14 @@ import com.example.todo.service.TodoAttachmentService;
 import com.example.todo.service.TodoService;
 import com.example.todo.urgency.UrgencyEvaluator;
 import com.example.todo.urgency.UrgencyResult;
+import com.example.todo.calendar.CalendarCell;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,9 +83,13 @@ public class TodoController {
       @RequestParam(name = "sort", required = false, defaultValue = "createdAt") String sort,
       @RequestParam(name = "direction", required = false, defaultValue = "desc") String direction,
       @RequestParam(name = "page", required = false, defaultValue = "1") int page,
+      @RequestParam(name = "view", required = false, defaultValue = "list") String view,
+      @RequestParam(name = "ym", required = false) String ym,
+      @RequestParam(name = "weekStart", required = false) String weekStart,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication,
       Model model) {
+    String resolvedView = resolveView(view);
     Long scopeUserId = resolveScopeUserId(principal, authentication);
     Page<Todo> todoPage = todoService.findTodosPaged(
         scopeUserId, keyword, creator, categoryId, sort, direction, page, 10);
@@ -123,6 +130,8 @@ public class TodoController {
     model.addAttribute("sort", sort);
     model.addAttribute("direction", direction);
     model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("view", resolvedView);
+    attachMonthWeekModel(model, resolvedView, ym, weekStart, today);
     return "index";
   }
 
@@ -282,6 +291,7 @@ public class TodoController {
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
       @RequestParam(name = "page", required = false) Integer page,
+      @RequestParam(name = "view", required = false) String view,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
@@ -294,7 +304,7 @@ public class TodoController {
     }
     todoService.deleteByIds(ids, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, creator, categoryId, sort, direction, page);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, page, view);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
@@ -307,6 +317,7 @@ public class TodoController {
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
       @RequestParam(name = "page", required = false) Integer page,
+      @RequestParam(name = "view", required = false) String view,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
@@ -315,7 +326,7 @@ public class TodoController {
     }
     todoService.cycleStatus(id, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, creator, categoryId, sort, direction, page);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, page, view);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
@@ -387,6 +398,7 @@ public class TodoController {
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
       @RequestParam(name = "page", required = false) Integer page,
+      @RequestParam(name = "view", required = false) String view,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
@@ -395,7 +407,7 @@ public class TodoController {
     }
     todoService.cyclePriority(id, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, creator, categoryId, sort, direction, page);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, page, view);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
@@ -436,7 +448,8 @@ public class TodoController {
       Long categoryId,
       String sort,
       String direction,
-      Integer page) {
+      Integer page,
+      String view) {
     StringBuilder builder = new StringBuilder();
     if (keyword != null && !keyword.isBlank()) {
       appendQuery(builder, "keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
@@ -456,7 +469,94 @@ public class TodoController {
     if (page != null) {
       appendQuery(builder, "page", String.valueOf(page));
     }
+    if (view != null && !view.isBlank()) {
+      appendQuery(builder, "view", UriUtils.encodeQueryParam(view, StandardCharsets.UTF_8));
+    }
     return builder.toString();
+  }
+
+  private String resolveView(String view) {
+    if ("month".equalsIgnoreCase(view)) {
+      return "month";
+    }
+    if ("week".equalsIgnoreCase(view)) {
+      return "week";
+    }
+    return "list";
+  }
+
+  private void attachMonthWeekModel(
+      Model model,
+      String view,
+      String ym,
+      String weekStart,
+      LocalDate today) {
+    YearMonth target = parseYearMonthOrDefault(ym, YearMonth.from(today));
+    model.addAttribute("year", target.getYear());
+    model.addAttribute("month", target.getMonthValue());
+    model.addAttribute("monthMatrix", buildMonthMatrix(target, today));
+
+    LocalDate start = parseDateOrDefault(weekStart, today);
+    LocalDate weekStartDate = toSunday(start);
+    model.addAttribute("weekStartDate", weekStartDate);
+    model.addAttribute("weekEndDate", weekStartDate.plusDays(6));
+    model.addAttribute("weekDays", buildWeekDays(weekStartDate, today));
+  }
+
+  private YearMonth parseYearMonthOrDefault(String ym, YearMonth fallback) {
+    if (ym == null || ym.isBlank()) {
+      return fallback;
+    }
+    try {
+      return YearMonth.parse(ym.trim());
+    } catch (DateTimeParseException ex) {
+      return fallback;
+    }
+  }
+
+  private LocalDate parseDateOrDefault(String value, LocalDate fallback) {
+    if (value == null || value.isBlank()) {
+      return fallback;
+    }
+    try {
+      return LocalDate.parse(value.trim());
+    } catch (DateTimeParseException ex) {
+      return fallback;
+    }
+  }
+
+  private LocalDate toSunday(LocalDate date) {
+    int diff = date.getDayOfWeek().getValue() % 7;
+    return date.minusDays(diff);
+  }
+
+  private List<List<CalendarCell>> buildMonthMatrix(YearMonth month, LocalDate today) {
+    LocalDate first = month.atDay(1);
+    LocalDate start = toSunday(first);
+    LocalDate end = toSunday(month.atEndOfMonth()).plusDays(6);
+    List<List<CalendarCell>> weeks = new java.util.ArrayList<>();
+    LocalDate cursor = start;
+    while (!cursor.isAfter(end)) {
+      List<CalendarCell> week = new java.util.ArrayList<>(7);
+      for (int i = 0; i < 7; i++) {
+        boolean outside = cursor.getMonthValue() != month.getMonthValue();
+        boolean isToday = cursor.equals(today);
+        week.add(new CalendarCell(cursor, String.valueOf(cursor.getDayOfMonth()), outside, isToday));
+        cursor = cursor.plusDays(1);
+      }
+      weeks.add(week);
+    }
+    return weeks;
+  }
+
+  private List<CalendarCell> buildWeekDays(LocalDate weekStartDate, LocalDate today) {
+    List<CalendarCell> days = new java.util.ArrayList<>(7);
+    for (int i = 0; i < 7; i++) {
+      LocalDate date = weekStartDate.plusDays(i);
+      boolean isToday = date.equals(today);
+      days.add(new CalendarCell(date, date.format(DateTimeFormatter.ofPattern("MM-dd")), false, isToday));
+    }
+    return days;
   }
 
   private void appendQuery(StringBuilder builder, String key, String value) {

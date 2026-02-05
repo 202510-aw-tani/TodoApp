@@ -29,6 +29,15 @@
     .actions { display: flex; gap: 8px; }
     .toolbar { margin: 12px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .topbar { margin: 12px 0; display: flex; gap: 12px; align-items: center; }
+    .view-toggle { display: inline-flex; gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; }
+    .view-toggle a { padding: 4px 10px; border-radius: 6px; text-decoration: none; color: var(--text-sub); border: 1px solid transparent; }
+    .view-toggle a.active { color: #071018; background: var(--header-accent); border-color: var(--header-accent); }
+    .calendar-wrap { margin-top: 12px; }
+    .calendar { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .calendar th, .calendar td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    .calendar th { background: var(--header-bg); color: var(--header-text); }
+    .calendar .is-outside { opacity: 0.45; }
+    .calendar .is-today { outline: 2px solid var(--header-accent); box-shadow: inset 0 0 0 1px rgba(51, 246, 255, 0.35); }
     .badge {
       padding: 2px 8px;
       border-radius: 12px;
@@ -140,9 +149,18 @@
       <a th:href="@{/todos(lang='pt')}" th:text="#{lang.pt}"></a>
       <a th:href="@{/todos(lang='fr')}" th:text="#{lang.fr}"></a>
     </div>
+    <div class="view-toggle">
+      <a th:href="@{/todos(view='list', keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}"
+         th:classappend="${view == 'list'} ? ' active' : ''">リスト</a>
+      <a th:href="@{/todos(view='month', keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}"
+         th:classappend="${view == 'month'} ? ' active' : ''">月</a>
+      <a th:href="@{/todos(view='week', keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}"
+         th:classappend="${view == 'week'} ? ' active' : ''">週</a>
+    </div>
   </div>
 
   <form method="get" th:action="@{/todos}" class="toolbar">
+    <input type="hidden" name="view" th:value="${view}" />
     <input type="text" name="keyword" th:placeholder="#{todo.placeholder.keyword}" th:value="${keyword}" />
     <select name="categoryId">
       <option value="" th:text="#{todo.field.category}"></option>
@@ -158,6 +176,7 @@
 
   <form id="bulkDeleteForm" th:action="@{/todos/bulk-delete}" method="post" class="toolbar">
     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+    <input type="hidden" name="view" th:value="${view}" />
     <input type="hidden" name="keyword" th:value="${keyword}" />
     <input type="hidden" name="creator" th:value="${creator}" />
     <input type="hidden" name="categoryId" th:value="${categoryId}" />
@@ -169,15 +188,16 @@
 
   <div class="meta" th:text="#{todo.list.result(${resultCount}, ${rangeStart}, ${rangeEnd})}"></div>
 
-  <div th:if="${#lists.isEmpty(todos)}" th:text="#{todo.list.empty}"></div>
+  <div th:if="${view == 'list' and #lists.isEmpty(todos)}" th:text="#{todo.list.empty}"></div>
 
-  <table th:if="${!#lists.isEmpty(todos)}">
+  <table th:if="${view == 'list' and !#lists.isEmpty(todos)}">
     <thead>
       <tr>
         <th>No</th>
         <th><input type="checkbox" id="selectAll" /></th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='title',
@@ -189,6 +209,7 @@
         </th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='creator',
@@ -200,6 +221,7 @@
         </th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='category',
@@ -211,6 +233,7 @@
         </th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='priority',
@@ -222,6 +245,7 @@
         </th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='deadline',
@@ -236,6 +260,7 @@
         </th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='createdAt',
@@ -247,6 +272,7 @@
         </th>
         <th>
           <a th:href="@{/todos(
+                view=${view},
                 keyword=${keyword},
                 categoryId=${categoryId},
                 sort='status',
@@ -285,6 +311,7 @@
         <td>
           <form th:action="@{/todos/{id}/priority(id=${todo.id})}" method="post">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" name="view" th:value="${view}" />
             <input type="hidden" name="keyword" th:value="${keyword}" />
             <input type="hidden" name="creator" th:value="${creator}" />
             <input type="hidden" name="categoryId" th:value="${categoryId}" />
@@ -315,6 +342,7 @@
         <td>
           <form th:action="@{/todos/{id}/status(id=${todo.id})}" method="post">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" name="view" th:value="${view}" />
             <input type="hidden" name="keyword" th:value="${keyword}" />
             <input type="hidden" name="creator" th:value="${creator}" />
             <input type="hidden" name="categoryId" th:value="${categoryId}" />
@@ -350,23 +378,81 @@
     </tbody>
   </table>
 
-  <div class="pagination" th:if="${page != null and page.totalPages > 1}">
+  <div class="pagination" th:if="${view == 'list' and page != null and page.totalPages > 1}">
     <span class="disabled" th:if="${page.first}" th:text="#{pagination.prev}"></span>
     <a th:if="${!page.first}"
-       th:href="@{/todos(keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${page.number})}"
+       th:href="@{/todos(view=${view}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${page.number})}"
        th:text="#{pagination.prev}"></a>
 
     <span th:each="i : ${#numbers.sequence(1, page.totalPages)}">
       <span class="active" th:if="${i == pageNumber}" th:text="${i}"></span>
       <a th:if="${i != pageNumber}"
-         th:href="@{/todos(keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${i})}"
+         th:href="@{/todos(view=${view}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${i})}"
          th:text="${i}"></a>
     </span>
 
     <span class="disabled" th:if="${page.last}" th:text="#{pagination.next}"></span>
     <a th:if="${!page.last}"
-       th:href="@{/todos(keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${page.number + 2})}"
+       th:href="@{/todos(view=${view}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort}, direction=${direction}, page=${page.number + 2})}"
        th:text="#{pagination.next}"></a>
+  </div>
+
+  <div th:if="${view == 'month'}" class="calendar-wrap">
+    <div class="actions toolbar">
+      <a th:href="@{/todos(view='month', ym=${T(java.time.YearMonth).of(year, month).minusMonths(1)}, keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}">前月</a>
+      <span th:text="|${year}年${month}月|"></span>
+      <a th:href="@{/todos(view='month', ym=${T(java.time.YearMonth).of(year, month).plusMonths(1)}, keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}">次月</a>
+    </div>
+    <table id="calendar-root" class="calendar" data-view="month">
+      <thead>
+        <tr>
+          <th>日</th>
+          <th>月</th>
+          <th>火</th>
+          <th>水</th>
+          <th>木</th>
+          <th>金</th>
+          <th>土</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="week : ${monthMatrix}">
+          <td th:each="cell : ${week}"
+              th:class="${(cell.outside ? 'is-outside ' : '') + (cell.today ? 'is-today' : '')}">
+            <div th:text="${cell.label}"></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${view == 'week'}" class="calendar-wrap">
+    <div class="actions toolbar">
+      <a th:href="@{/todos(view='week', weekStart=${weekStartDate.minusDays(7)}, keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}">前週</a>
+      <span th:text="|${#temporals.format(weekStartDate, 'yyyy-MM-dd')}〜${#temporals.format(weekEndDate, 'yyyy-MM-dd')}|"></span>
+      <a th:href="@{/todos(view='week', weekStart=${weekStartDate.plusDays(7)}, keyword=${keyword}, creator=${creator}, categoryId=${categoryId}, sort=${sort}, direction=${direction})}">次週</a>
+    </div>
+    <table id="calendar-root" class="calendar" data-view="week">
+      <thead>
+        <tr>
+          <th>日</th>
+          <th>月</th>
+          <th>火</th>
+          <th>水</th>
+          <th>木</th>
+          <th>金</th>
+          <th>土</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td th:each="cell : ${weekDays}"
+              th:class="${cell.today ? 'is-today' : ''}">
+            <div th:text="${cell.label}"></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   <script th:inline="javascript">
