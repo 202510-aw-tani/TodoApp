@@ -13,6 +13,8 @@ import com.example.todo.urgency.UrgencyEvaluator;
 import com.example.todo.urgency.UrgencyResult;
 import com.example.todo.calendar.CalendarCell;
 import com.example.todo.calendar.CalendarColor;
+import com.example.todo.entity.RepeatType;
+import com.example.todo.repeat.RepeatCalculator;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -144,12 +146,15 @@ public class TodoController {
   public String createForm(Model model) {
     TodoForm form = new TodoForm();
     form.setPriority(TodoPriority.LOW.name());
+    form.setRepeatType(RepeatType.NONE.name());
+    form.setRepeatInterval(1);
     model.addAttribute("todoForm", form);
     model.addAttribute("isEdit", false);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
     model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
+    addRepeatTypes(model);
     return "create";
   }
 
@@ -164,12 +169,14 @@ public class TodoController {
       model.addAttribute("categories", categoryService.findAll());
       model.addAttribute("assignees", assigneeService.findAll());
       addCalendarColors(model);
+      addRepeatTypes(model);
       return "create";
     }
     model.addAttribute("isEdit", todoForm.getId() != null);
     model.addAttribute("categories", categoryService.findAll());
     model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
+    addRepeatTypes(model);
     return "confirm";
   }
 
@@ -180,6 +187,7 @@ public class TodoController {
     model.addAttribute("categories", categoryService.findAll());
     model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
+    addRepeatTypes(model);
     return "create";
   }
 
@@ -197,6 +205,7 @@ public class TodoController {
       model.addAttribute("categories", categoryService.findAll());
       model.addAttribute("assignees", assigneeService.findAll());
       addCalendarColors(model);
+      addRepeatTypes(model);
       return "create";
     }
     Long userId = requireUserId(principal);
@@ -221,6 +230,7 @@ public class TodoController {
     model.addAttribute("todoForm", toForm(todo));
     model.addAttribute("category", todo.getCategory());
     addCalendarColors(model);
+    addRepeatTypes(model);
     return "complete";
   }
 
@@ -236,6 +246,7 @@ public class TodoController {
     model.addAttribute("attachments", todoAttachmentService.findByTodoId(todo.getId()));
     model.addAttribute("returnTo", returnTo);
     addCalendarColors(model);
+    model.addAttribute("repeatSummary", buildRepeatSummary(todo));
     return "detail";
   }
 
@@ -252,6 +263,7 @@ public class TodoController {
     model.addAttribute("categories", categoryService.findAll());
     model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
+    addRepeatTypes(model);
     return "create";
   }
 
@@ -615,6 +627,10 @@ public class TodoController {
     form.setPriority(todo.getPriority() == null ? null : todo.getPriority().name());
     form.setCategoryId(todo.getCategoryId());
     form.setCalendarColor(todo.getCalendarColor());
+    form.setRepeatType(todo.getRepeatType() == null ? RepeatType.NONE.name() : todo.getRepeatType().name());
+    form.setRepeatInterval(todo.getRepeatInterval());
+    form.setRepeatDaysOfWeek(splitDays(todo.getRepeatDaysOfWeek()));
+    form.setRepeatEndDate(todo.getRepeatEndDate());
     form.setDeadline(todo.getDeadline());
     return form;
   }
@@ -628,11 +644,84 @@ public class TodoController {
     todo.setPriority(TodoPriority.from(form.getPriority()));
     todo.setCategoryId(form.getCategoryId());
     todo.setCalendarColor(form.getCalendarColor());
+    todo.setRepeatType(parseRepeatType(form.getRepeatType()));
+    todo.setRepeatInterval(form.getRepeatInterval());
+    todo.setRepeatDaysOfWeek(joinDays(form.getRepeatDaysOfWeek()));
+    todo.setRepeatEndDate(form.getRepeatEndDate());
     todo.setDeadline(form.getDeadline());
     return todo;
   }
 
   private void addCalendarColors(Model model) {
     model.addAttribute("calendarColors", CalendarColor.values());
+  }
+
+  private void addRepeatTypes(Model model) {
+    model.addAttribute("repeatTypes", RepeatType.values());
+  }
+
+  private RepeatType parseRepeatType(String value) {
+    if (value == null || value.isBlank()) {
+      return RepeatType.NONE;
+    }
+    try {
+      return RepeatType.valueOf(value);
+    } catch (IllegalArgumentException ex) {
+      return RepeatType.NONE;
+    }
+  }
+
+  private java.util.List<String> splitDays(String csv) {
+    if (csv == null || csv.isBlank()) {
+      return java.util.List.of();
+    }
+    return java.util.Arrays.stream(csv.split(","))
+        .map(String::trim)
+        .filter(s -> !s.isBlank())
+        .toList();
+  }
+
+  private String joinDays(java.util.List<String> days) {
+    if (days == null || days.isEmpty()) {
+      return null;
+    }
+    java.util.Set<java.time.DayOfWeek> set = new java.util.LinkedHashSet<>();
+    for (String day : days) {
+      if (day == null || day.isBlank()) {
+        continue;
+      }
+      set.add(java.time.DayOfWeek.valueOf(day));
+    }
+    String result = RepeatCalculator.formatDays(set);
+    return result.isBlank() ? null : result;
+  }
+
+  private String buildRepeatSummary(Todo todo) {
+    if (todo.getRepeatType() == null || todo.getRepeatType() == RepeatType.NONE) {
+      return "";
+    }
+    StringBuilder builder = new StringBuilder();
+    builder.append(todo.getRepeatType().name());
+    Integer interval = todo.getRepeatInterval();
+    if (interval != null && interval > 1) {
+      builder.append(" x").append(interval);
+    }
+    if (todo.getRepeatType() == RepeatType.WEEKLY) {
+      var days = RepeatCalculator.parseDays(todo.getRepeatDaysOfWeek());
+      if (!days.isEmpty()) {
+        builder.append(" (");
+        boolean first = true;
+        for (java.time.DayOfWeek day : days) {
+          if (!first) builder.append(',');
+          builder.append(day.name().substring(0, 3));
+          first = false;
+        }
+        builder.append(")");
+      }
+    }
+    if (todo.getRepeatEndDate() != null) {
+      builder.append(" until ").append(todo.getRepeatEndDate());
+    }
+    return builder.toString();
   }
 }

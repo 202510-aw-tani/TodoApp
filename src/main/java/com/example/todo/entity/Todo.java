@@ -14,6 +14,10 @@ public class Todo {
   private Long categoryId;
   private Category category;
   private String calendarColor;
+  private RepeatType repeatType;
+  private Integer repeatInterval;
+  private String repeatDaysOfWeek;
+  private LocalDate repeatEndDate;
   private LocalDate deadline;
   private LocalDateTime createdAt;
 
@@ -99,6 +103,38 @@ public class Todo {
 
   public void setCalendarColor(String calendarColor) {
     this.calendarColor = calendarColor;
+  }
+
+  public RepeatType getRepeatType() {
+    return repeatType;
+  }
+
+  public void setRepeatType(RepeatType repeatType) {
+    this.repeatType = repeatType;
+  }
+
+  public Integer getRepeatInterval() {
+    return repeatInterval;
+  }
+
+  public void setRepeatInterval(Integer repeatInterval) {
+    this.repeatInterval = repeatInterval;
+  }
+
+  public String getRepeatDaysOfWeek() {
+    return repeatDaysOfWeek;
+  }
+
+  public void setRepeatDaysOfWeek(String repeatDaysOfWeek) {
+    this.repeatDaysOfWeek = repeatDaysOfWeek;
+  }
+
+  public LocalDate getRepeatEndDate() {
+    return repeatEndDate;
+  }
+
+  public void setRepeatEndDate(LocalDate repeatEndDate) {
+    this.repeatEndDate = repeatEndDate;
   }
 
   public LocalDate getDeadline() {

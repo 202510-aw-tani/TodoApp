@@ -4,11 +4,16 @@ import com.example.todo.audit.Auditable;
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoHistory;
 import com.example.todo.entity.TodoPriority;
+import com.example.todo.entity.RepeatType;
 import com.example.todo.entity.TodoStatus;
 import com.example.todo.repository.TodoHistoryMapper;
 import com.example.todo.repository.TodoMapper;
+import com.example.todo.repeat.RepeatCalculator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -78,6 +83,7 @@ public class TodoService {
 
   @Auditable(action = "TODO_SAVE", entityType = "TODO")
   public Todo save(Todo todo) {
+    normalizeRepeat(todo);
     if (todo.getId() == null) {
       if (todo.getStatus() == null) {
         todo.setStatus(TodoStatus.IN_PROGRESS);
@@ -142,6 +148,13 @@ public class TodoService {
       return;
     }
     TodoStatus next = nextStatus(todo.getStatus());
+    if (todo.getStatus() != TodoStatus.COMPLETE && next == TodoStatus.COMPLETE) {
+      todoMapper.updateStatus(id, userId, next);
+      todo.setStatus(next);
+      insertHistory(todo, "STATUS_CHANGED");
+      createNextRepeat(todo);
+      return;
+    }
     todoMapper.updateStatus(id, userId, next);
     todo.setStatus(next);
     insertHistory(todo, "STATUS_CHANGED");
@@ -225,5 +238,59 @@ public class TodoService {
     if (inserted != 1) {
       throw new IllegalStateException("Failed to insert todo history for action: " + action);
     }
+  }
+
+  private void normalizeRepeat(Todo todo) {
+    if (todo.getRepeatType() == null) {
+      todo.setRepeatType(RepeatType.NONE);
+    }
+    if (todo.getRepeatInterval() == null || todo.getRepeatInterval() < 1) {
+      todo.setRepeatInterval(1);
+    }
+    if (todo.getDeadline() == null) {
+      todo.setRepeatType(RepeatType.NONE);
+    }
+    if (todo.getRepeatType() != RepeatType.WEEKLY) {
+      todo.setRepeatDaysOfWeek(null);
+    }
+    if (todo.getRepeatType() == RepeatType.NONE) {
+      todo.setRepeatEndDate(null);
+    }
+  }
+
+  private void createNextRepeat(Todo todo) {
+    if (todo.getDeadline() == null) {
+      return;
+    }
+    RepeatType repeatType = todo.getRepeatType() == null ? RepeatType.NONE : todo.getRepeatType();
+    if (repeatType == RepeatType.NONE) {
+      return;
+    }
+    Set<DayOfWeek> days = RepeatCalculator.parseDays(todo.getRepeatDaysOfWeek());
+    LocalDate nextDate = RepeatCalculator.nextDate(
+        todo.getDeadline(),
+        repeatType,
+        todo.getRepeatInterval(),
+        days,
+        todo.getRepeatEndDate());
+    if (nextDate == null) {
+      return;
+    }
+    Todo next = new Todo();
+    next.setUserId(todo.getUserId());
+    next.setCreator(todo.getCreator());
+    next.setTitle(todo.getTitle());
+    next.setDetail(todo.getDetail());
+    next.setStatus(TodoStatus.IN_PROGRESS);
+    next.setPriority(todo.getPriority());
+    next.setCategoryId(todo.getCategoryId());
+    next.setCalendarColor(todo.getCalendarColor());
+    next.setRepeatType(todo.getRepeatType());
+    next.setRepeatInterval(todo.getRepeatInterval());
+    next.setRepeatDaysOfWeek(todo.getRepeatDaysOfWeek());
+    next.setRepeatEndDate(todo.getRepeatEndDate());
+    next.setDeadline(nextDate);
+    todoMapper.insert(next);
+    insertHistory(next, "CREATED");
   }
 }

@@ -8,6 +8,10 @@ CREATE TABLE IF NOT EXISTS todos (
   priority VARCHAR(20) NOT NULL DEFAULT 'LOW',
   category_id BIGINT,
   calendar_color VARCHAR(20),
+  repeat_type VARCHAR(20) NOT NULL DEFAULT 'NONE',
+  repeat_interval INT DEFAULT 1,
+  repeat_days_of_week VARCHAR(50),
+  repeat_end_date DATE,
   deadline DATE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

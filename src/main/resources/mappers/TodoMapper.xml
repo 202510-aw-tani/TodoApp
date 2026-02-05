@@ -14,6 +14,10 @@
     <result property="priority" column="priority" />
     <result property="categoryId" column="category_id" />
     <result property="calendarColor" column="calendar_color" />
+    <result property="repeatType" column="repeat_type" />
+    <result property="repeatInterval" column="repeat_interval" />
+    <result property="repeatDaysOfWeek" column="repeat_days_of_week" />
+    <result property="repeatEndDate" column="repeat_end_date" />
     <result property="deadline" column="deadline" />
     <result property="createdAt" column="created_at" />
     <association property="category" javaType="com.example.todo.entity.Category">
@@ -24,7 +28,8 @@
   </resultMap>
 
   <select id="findTodos" resultMap="TodoResultMap">
-    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color, t.deadline, t.created_at,
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color,
+           t.repeat_type, t.repeat_interval, t.repeat_days_of_week, t.repeat_end_date, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id
@@ -57,7 +62,8 @@
   </select>
 
   <select id="findTodosPaged" resultMap="TodoResultMap">
-    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color, t.deadline, t.created_at,
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color,
+           t.repeat_type, t.repeat_interval, t.repeat_days_of_week, t.repeat_end_date, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id
@@ -121,7 +127,8 @@
   </select>
 
   <select id="findById" resultMap="TodoResultMap">
-    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color, t.deadline, t.created_at,
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color,
+           t.repeat_type, t.repeat_interval, t.repeat_days_of_week, t.repeat_end_date, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id
@@ -132,8 +139,12 @@
   </select>
 
   <insert id="insert" parameterType="com.example.todo.entity.Todo" useGeneratedKeys="true" keyProperty="id">
-    INSERT INTO todos (user_id, creator, title, detail, status, priority, category_id, calendar_color, deadline, created_at)
-    VALUES (#{userId}, #{creator}, #{title}, #{detail}, #{status}, #{priority}, #{categoryId}, #{calendarColor}, #{deadline}, CURRENT_TIMESTAMP)
+    INSERT INTO todos (user_id, creator, title, detail, status, priority, category_id, calendar_color,
+                       repeat_type, repeat_interval, repeat_days_of_week, repeat_end_date,
+                       deadline, created_at)
+    VALUES (#{userId}, #{creator}, #{title}, #{detail}, #{status}, #{priority}, #{categoryId}, #{calendarColor},
+            #{repeatType}, #{repeatInterval}, #{repeatDaysOfWeek}, #{repeatEndDate},
+            #{deadline}, CURRENT_TIMESTAMP)
   </insert>
 
   <update id="update" parameterType="com.example.todo.entity.Todo">
@@ -144,6 +155,10 @@
         priority = #{priority},
         category_id = #{categoryId},
         calendar_color = #{calendarColor},
+        repeat_type = #{repeatType},
+        repeat_interval = #{repeatInterval},
+        repeat_days_of_week = #{repeatDaysOfWeek},
+        repeat_end_date = #{repeatEndDate},
         deadline = #{deadline}
     WHERE id = #{id}
     <if test="userId != null">
@@ -189,7 +204,8 @@
   </delete>
 
   <select id="findTodosWithDeadlineRange" resultMap="TodoResultMap">
-    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color, t.deadline, t.created_at,
+    SELECT t.id, t.user_id, t.creator, t.title, t.detail, t.status, t.priority, t.category_id, t.calendar_color,
+           t.repeat_type, t.repeat_interval, t.repeat_days_of_week, t.repeat_end_date, t.deadline, t.created_at,
            c.id AS category_id, c.name AS category_name, c.color AS category_color
     FROM todos t
     LEFT JOIN categories c ON t.category_id = c.id

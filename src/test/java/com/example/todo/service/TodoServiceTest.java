@@ -9,12 +9,15 @@ import static org.mockito.Mockito.when;
 
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoPriority;
+import com.example.todo.entity.RepeatType;
 import com.example.todo.entity.TodoStatus;
 import com.example.todo.repository.TodoHistoryMapper;
 import com.example.todo.repository.TodoMapper;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -56,6 +59,48 @@ class TodoServiceTest {
 
     verify(todoMapper).updateStatus(10L, 1L, TodoStatus.COMPLETE);
     verify(todoHistoryMapper).insert(any());
+  }
+
+  @Test
+  void cycleStatus_createsNextRepeatWhenCompleting() {
+    Todo todo = new Todo();
+    todo.setId(20L);
+    todo.setUserId(1L);
+    todo.setStatus(TodoStatus.IN_PROGRESS);
+    todo.setPriority(TodoPriority.LOW);
+    todo.setTitle("Repeat");
+    todo.setDeadline(LocalDate.of(2026, 2, 10));
+    todo.setRepeatType(RepeatType.DAILY);
+    todo.setRepeatInterval(1);
+    when(todoMapper.findById(20L, 1L)).thenReturn(todo);
+    when(todoHistoryMapper.insert(any())).thenReturn(1);
+    when(todoMapper.insert(any())).thenReturn(1);
+
+    todoService.cycleStatus(20L, 1L);
+
+    ArgumentCaptor<Todo> captor = ArgumentCaptor.forClass(Todo.class);
+    verify(todoMapper).insert(captor.capture());
+    Todo next = captor.getValue();
+    assertThat(next.getDeadline()).isEqualTo(LocalDate.of(2026, 2, 11));
+  }
+
+  @Test
+  void cycleStatus_doesNotCreateRepeatWhenAlreadyComplete() {
+    Todo todo = new Todo();
+    todo.setId(30L);
+    todo.setUserId(1L);
+    todo.setStatus(TodoStatus.COMPLETE);
+    todo.setPriority(TodoPriority.LOW);
+    todo.setTitle("Done");
+    todo.setDeadline(LocalDate.of(2026, 2, 10));
+    todo.setRepeatType(RepeatType.DAILY);
+    todo.setRepeatInterval(1);
+    when(todoMapper.findById(30L, 1L)).thenReturn(todo);
+    when(todoHistoryMapper.insert(any())).thenReturn(1);
+
+    todoService.cycleStatus(30L, 1L);
+
+    verify(todoMapper, never()).insert(any());
   }
 
   @Test

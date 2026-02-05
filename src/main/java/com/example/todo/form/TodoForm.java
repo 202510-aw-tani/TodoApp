@@ -20,6 +20,10 @@ public class TodoForm {
   private String priority;
   private Long categoryId;
   private String calendarColor;
+  private String repeatType;
+  private Integer repeatInterval;
+  private java.util.List<String> repeatDaysOfWeek;
+  private LocalDate repeatEndDate;
   private LocalDate deadline;
 
   public Long getId() {
@@ -76,6 +80,38 @@ public class TodoForm {
 
   public void setCalendarColor(String calendarColor) {
     this.calendarColor = calendarColor;
+  }
+
+  public String getRepeatType() {
+    return repeatType;
+  }
+
+  public void setRepeatType(String repeatType) {
+    this.repeatType = repeatType;
+  }
+
+  public Integer getRepeatInterval() {
+    return repeatInterval;
+  }
+
+  public void setRepeatInterval(Integer repeatInterval) {
+    this.repeatInterval = repeatInterval;
+  }
+
+  public java.util.List<String> getRepeatDaysOfWeek() {
+    return repeatDaysOfWeek;
+  }
+
+  public void setRepeatDaysOfWeek(java.util.List<String> repeatDaysOfWeek) {
+    this.repeatDaysOfWeek = repeatDaysOfWeek;
+  }
+
+  public LocalDate getRepeatEndDate() {
+    return repeatEndDate;
+  }
+
+  public void setRepeatEndDate(LocalDate repeatEndDate) {
+    this.repeatEndDate = repeatEndDate;
   }
 
   public LocalDate getDeadline() {

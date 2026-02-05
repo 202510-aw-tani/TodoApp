@@ -46,6 +46,22 @@
       <td th:text="${todoForm.deadline != null ? #temporals.format(todoForm.deadline, 'yyyy-MM-dd') : #messages.msg('todo.label.unset')}"></td>
     </tr>
     <tr>
+      <th th:text="#{todo.field.repeatType}"></th>
+      <td th:text="${todoForm.repeatType}"></td>
+    </tr>
+    <tr>
+      <th th:text="#{todo.field.repeatInterval}"></th>
+      <td th:text="${todoForm.repeatInterval}"></td>
+    </tr>
+    <tr>
+      <th th:text="#{todo.field.repeatDays}"></th>
+      <td th:text="${todoForm.repeatDaysOfWeek != null ? #strings.listJoin(todoForm.repeatDaysOfWeek, ',') : ''}"></td>
+    </tr>
+    <tr>
+      <th th:text="#{todo.field.repeatEndDate}"></th>
+      <td th:text="${todoForm.repeatEndDate != null ? #temporals.format(todoForm.repeatEndDate, 'yyyy-MM-dd') : #messages.msg('todo.label.unset')}"></td>
+    </tr>
+    <tr>
       <th th:text="#{todo.field.calendarColor}"></th>
       <td>
         <span th:if="${todoForm.calendarColor == null or todoForm.calendarColor.isBlank()}" th:text="#{todo.label.unset}"></span>

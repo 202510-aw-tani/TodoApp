@@ -3,6 +3,7 @@ package com.example.todo.api;
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.TodoPriority;
 import com.example.todo.entity.TodoStatus;
+import com.example.todo.entity.RepeatType;
 import com.example.todo.exception.TodoNotFoundException;
 import com.example.todo.security.CustomUserPrincipal;
 import com.example.todo.service.AsyncMailService;
@@ -159,7 +160,22 @@ public class TodoApiController {
     }
     todo.setCategoryId(request.getCategoryId());
     todo.setDeadline(request.getDeadline());
+    todo.setRepeatType(parseRepeatType(request.getRepeatType()));
+    todo.setRepeatInterval(request.getRepeatInterval());
+    todo.setRepeatDaysOfWeek(request.getRepeatDaysOfWeek());
+    todo.setRepeatEndDate(request.getRepeatEndDate());
     return todo;
+  }
+
+  private RepeatType parseRepeatType(String value) {
+    if (!StringUtils.hasText(value)) {
+      return RepeatType.NONE;
+    }
+    try {
+      return RepeatType.valueOf(value);
+    } catch (IllegalArgumentException ex) {
+      return RepeatType.NONE;
+    }
   }
 
   private Long resolveScopeUserId(CustomUserPrincipal principal, Authentication authentication) {

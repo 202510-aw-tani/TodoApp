@@ -21,6 +21,10 @@ public class TodoRequest {
   private String priority;
   private Long categoryId;
   private LocalDate deadline;
+  private String repeatType;
+  private Integer repeatInterval;
+  private String repeatDaysOfWeek;
+  private LocalDate repeatEndDate;
 
   public String getCreator() {
     return creator;
@@ -76,5 +80,37 @@ public class TodoRequest {
 
   public void setDeadline(LocalDate deadline) {
     this.deadline = deadline;
+  }
+
+  public String getRepeatType() {
+    return repeatType;
+  }
+
+  public void setRepeatType(String repeatType) {
+    this.repeatType = repeatType;
+  }
+
+  public Integer getRepeatInterval() {
+    return repeatInterval;
+  }
+
+  public void setRepeatInterval(Integer repeatInterval) {
+    this.repeatInterval = repeatInterval;
+  }
+
+  public String getRepeatDaysOfWeek() {
+    return repeatDaysOfWeek;
+  }
+
+  public void setRepeatDaysOfWeek(String repeatDaysOfWeek) {
+    this.repeatDaysOfWeek = repeatDaysOfWeek;
+  }
+
+  public LocalDate getRepeatEndDate() {
+    return repeatEndDate;
+  }
+
+  public void setRepeatEndDate(LocalDate repeatEndDate) {
+    this.repeatEndDate = repeatEndDate;
   }
 }

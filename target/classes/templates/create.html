@@ -67,6 +67,45 @@
         </td>
       </tr>
       <tr>
+        <th th:text="#{todo.field.repeatType}"></th>
+        <td>
+          <select th:field="*{repeatType}" id="repeatType">
+            <option th:each="t : ${repeatTypes}" th:value="${t.name()}" th:text="${t.name()}"></option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <th th:text="#{todo.field.repeatInterval}"></th>
+        <td>
+          <input type="number" min="1" th:field="*{repeatInterval}" placeholder="1" />
+        </td>
+      </tr>
+      <tr id="repeatDaysRow">
+        <th th:text="#{todo.field.repeatDays}"></th>
+        <td>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="SUN"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'SUN')}" />日</label>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="MON"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'MON')}" />月</label>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="TUE"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'TUE')}" />火</label>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="WED"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'WED')}" />水</label>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="THU"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'THU')}" />木</label>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="FRI"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'FRI')}" />金</label>
+          <label><input type="checkbox" name="repeatDaysOfWeek" value="SAT"
+                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'SAT')}" />土</label>
+        </td>
+      </tr>
+      <tr>
+        <th th:text="#{todo.field.repeatEndDate}"></th>
+        <td>
+          <input type="date" th:field="*{repeatEndDate}" />
+        </td>
+      </tr>
+      <tr>
         <th th:text="#{todo.field.calendarColor}"></th>
         <td>
           <select th:field="*{calendarColor}">
@@ -100,5 +139,17 @@
       <a th:href="@{/todos}" th:text="#{todo.action.back}"></a>
     </div>
   </form>
+  <script>
+    (function () {
+      const repeatType = document.getElementById('repeatType');
+      const repeatDaysRow = document.getElementById('repeatDaysRow');
+      function toggle() {
+        if (!repeatType || !repeatDaysRow) return;
+        repeatDaysRow.style.display = repeatType.value === 'WEEKLY' ? '' : 'none';
+      }
+      repeatType?.addEventListener('change', toggle);
+      toggle();
+    })();
+  </script>
 </body>
 </html>
