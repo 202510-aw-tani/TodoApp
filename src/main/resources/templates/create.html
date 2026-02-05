@@ -36,7 +36,10 @@
       <tr>
         <th th:text="#{todo.field.creator}"></th>
         <td>
-          <input type="text" th:field="*{author}" />
+          <select th:field="*{author}">
+            <option value="" th:text="#{todo.label.unset}"></option>
+            <option th:each="a : ${assignees}" th:value="${a.name}" th:text="${a.name}"></option>
+          </select>
           <div class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
         </td>
       </tr>

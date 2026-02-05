@@ -5,6 +5,7 @@ import com.example.todo.entity.TodoPriority;
 import com.example.todo.form.TodoForm;
 import com.example.todo.security.CustomUserPrincipal;
 import com.example.todo.service.CategoryService;
+import com.example.todo.service.AssigneeService;
 import com.example.todo.service.FileStorageService;
 import com.example.todo.service.TodoAttachmentService;
 import com.example.todo.service.TodoService;
@@ -51,6 +52,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 public class TodoController {
   private final TodoService todoService;
   private final CategoryService categoryService;
+  private final AssigneeService assigneeService;
   private final TodoAttachmentService todoAttachmentService;
   private final FileStorageService fileStorageService;
   private final MessageSource messageSource;
@@ -59,12 +61,14 @@ public class TodoController {
   public TodoController(
       TodoService todoService,
       CategoryService categoryService,
+      AssigneeService assigneeService,
       TodoAttachmentService todoAttachmentService,
       FileStorageService fileStorageService,
       MessageSource messageSource,
       UrgencyEvaluator urgencyEvaluator) {
     this.todoService = todoService;
     this.categoryService = categoryService;
+    this.assigneeService = assigneeService;
     this.todoAttachmentService = todoAttachmentService;
     this.fileStorageService = fileStorageService;
     this.messageSource = messageSource;
@@ -144,6 +148,7 @@ public class TodoController {
     model.addAttribute("isEdit", false);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
     return "create";
   }
@@ -157,11 +162,13 @@ public class TodoController {
       model.addAttribute("isEdit", todoForm.getId() != null);
       model.addAttribute("priorities", TodoPriority.values());
       model.addAttribute("categories", categoryService.findAll());
+      model.addAttribute("assignees", assigneeService.findAll());
       addCalendarColors(model);
       return "create";
     }
     model.addAttribute("isEdit", todoForm.getId() != null);
     model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
     return "confirm";
   }
@@ -171,6 +178,7 @@ public class TodoController {
     model.addAttribute("isEdit", todoForm.getId() != null);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
     return "create";
   }
@@ -187,6 +195,7 @@ public class TodoController {
       model.addAttribute("isEdit", todoForm.getId() != null);
       model.addAttribute("priorities", TodoPriority.values());
       model.addAttribute("categories", categoryService.findAll());
+      model.addAttribute("assignees", assigneeService.findAll());
       addCalendarColors(model);
       return "create";
     }
@@ -241,6 +250,7 @@ public class TodoController {
     model.addAttribute("isEdit", true);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("assignees", assigneeService.findAll());
     addCalendarColors(model);
     return "create";
   }
