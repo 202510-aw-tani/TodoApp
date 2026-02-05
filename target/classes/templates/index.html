@@ -334,17 +334,20 @@
         <td th:text="${stat.index + 1}"></td>
         <td><input type="checkbox" class="row-check" th:value="${todo.id}" /></td>
         <td><a th:href="@{/todos/{id}(id=${todo.id})}" th:text="${todo.title}"></a></td>
-        <td><a th:href="@{/todos(creator=${todo.creator})}" th:text="${todo.creator}"></a></td>
         <td>
-          <span class="badge category-badge"
-                th:if="${todo.category != null}"
-                th:switch="${todo.category.name}"
-                th:classappend="${todo.category != null ? ' cat-' + todo.category.id : ''}">
+          <a th:href="@{/todos(creator=${todo.creator}, view=${view})}" th:text="${todo.creator}"></a>
+        </td>
+        <td>
+          <a class="badge category-badge"
+             th:if="${todo.category != null}"
+             th:href="@{/todos(categoryId=${todo.category.id}, view=${view})}"
+             th:switch="${todo.category.name}"
+             th:classappend="${todo.category != null ? ' cat-' + todo.category.id : ''}">
             <span th:case="'仕事'" th:text="#{category.work}"></span>
             <span th:case="'家庭'" th:text="#{category.home}"></span>
             <span th:case="'学習'" th:text="#{category.study}"></span>
             <span th:case="*" th:text="${todo.category.name}"></span>
-          </span>
+          </a>
           <span th:if="${todo.category == null}" th:text="#{todo.label.unset}"></span>
         </td>
         <td>
