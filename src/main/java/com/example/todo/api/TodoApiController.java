@@ -116,6 +116,7 @@ public class TodoApiController {
     return ResponseEntity.noContent().build();
   }
 
+
   @GetMapping("/async/report")
   public ResponseEntity<ApiResponse<String>> generateReport(
       @RequestParam(name = "timeoutMs", required = false, defaultValue = "2000") long timeoutMs,
@@ -143,6 +144,7 @@ public class TodoApiController {
     asyncMailService.sendTodoNotification(existing.getId(), to);
     return ResponseEntity.accepted().body(ApiResponse.success("accepted", "queued"));
   }
+
 
   private Todo toEntity(TodoRequest request) {
     Todo todo = new Todo();

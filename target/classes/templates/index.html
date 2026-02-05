@@ -46,6 +46,14 @@
     .badge.complete { color: #2DFF9A; background: rgba(45, 255, 154, 0.12); border-color: rgba(45, 255, 154, 0.45); }
     .badge.hold { color: #FFB84D; background: rgba(255, 184, 77, 0.12); border-color: rgba(255, 184, 77, 0.45); }
     .badge.progress { color: #A7B0D6; background: rgba(167, 176, 214, 0.10); border-color: rgba(167, 176, 214, 0.35); }
+    .badge.urgency { font-weight: 600; letter-spacing: 0.02em; }
+    .badge.redStrong { color: #FF5A5F; background: rgba(255, 90, 95, 0.18); border-color: rgba(255, 90, 95, 0.55); }
+    .badge.orangeStrong { color: #FF8A3D; background: rgba(255, 138, 61, 0.18); border-color: rgba(255, 138, 61, 0.55); }
+    .badge.orange { color: #FFB84D; background: rgba(255, 184, 77, 0.16); border-color: rgba(255, 184, 77, 0.45); }
+    .badge.yellow { color: #FFD84D; background: rgba(255, 216, 77, 0.16); border-color: rgba(255, 216, 77, 0.45); }
+    .badge.coolLight { color: #7ED3FF; background: rgba(126, 211, 255, 0.16); border-color: rgba(126, 211, 255, 0.45); }
+    .badge.neutral { color: #A7B0D6; background: rgba(167, 176, 214, 0.10); border-color: rgba(167, 176, 214, 0.35); }
+    .badge.muted { opacity: 0.55; filter: saturate(0.6); }
     .badge-btn {
       border: 1px solid transparent;
       background: transparent;
@@ -224,6 +232,9 @@
           </a>
         </th>
         <th>
+          <span>緊急度</span>
+        </th>
+        <th>
           <a th:href="@{/todos(
                 keyword=${keyword},
                 categoryId=${categoryId},
@@ -279,6 +290,7 @@
             <input type="hidden" name="categoryId" th:value="${categoryId}" />
             <input type="hidden" name="sort" th:value="${sort}" />
             <input type="hidden" name="direction" th:value="${direction}" />
+            <input type="hidden" name="page" th:value="${pageNumber}" />
             <button type="submit" class="badge badge-btn priority-high"
                     th:if="${todo.priority != null and todo.priority.name() == 'HIGH'}"
                     th:attr="title=#{todo.action.change}"
@@ -294,6 +306,11 @@
           </form>
         </td>
         <td th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy-MM-dd') : #messages.msg('todo.label.none')}"></td>
+        <td>
+          <span class="badge urgency"
+                th:classappend="${urgencyTokens[todo.id]}"
+                th:text="${urgencyLabels[todo.id] != null ? urgencyLabels[todo.id] : #messages.msg('todo.label.none')}"></span>
+        </td>
         <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
         <td>
           <form th:action="@{/todos/{id}/status(id=${todo.id})}" method="post">
@@ -303,6 +320,7 @@
             <input type="hidden" name="categoryId" th:value="${categoryId}" />
             <input type="hidden" name="sort" th:value="${sort}" />
             <input type="hidden" name="direction" th:value="${direction}" />
+            <input type="hidden" name="page" th:value="${pageNumber}" />
             <button type="submit" class="badge badge-btn complete"
                     th:if="${todo.status != null and todo.status.name() == 'COMPLETE'}"
                     th:attr="title=#{todo.action.change}"

@@ -52,7 +52,7 @@
         </choose>
       </if>
     </where>
-    ORDER BY ${sort} ${direction}
+    ORDER BY ${sort} ${direction}, t.id ASC
   </select>
 
   <select id="findTodosPaged" resultMap="TodoResultMap">
@@ -85,7 +85,7 @@
         </choose>
       </if>
     </where>
-    ORDER BY ${sort} ${direction}
+    ORDER BY ${sort} ${direction}, t.id ASC
     LIMIT #{limit} OFFSET #{offset}
   </select>
 

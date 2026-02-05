@@ -8,12 +8,16 @@ import com.example.todo.service.CategoryService;
 import com.example.todo.service.FileStorageService;
 import com.example.todo.service.TodoAttachmentService;
 import com.example.todo.service.TodoService;
+import com.example.todo.urgency.UrgencyEvaluator;
+import com.example.todo.urgency.UrgencyResult;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.context.MessageSource;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -46,18 +50,21 @@ public class TodoController {
   private final TodoAttachmentService todoAttachmentService;
   private final FileStorageService fileStorageService;
   private final MessageSource messageSource;
+  private final UrgencyEvaluator urgencyEvaluator;
 
   public TodoController(
       TodoService todoService,
       CategoryService categoryService,
       TodoAttachmentService todoAttachmentService,
       FileStorageService fileStorageService,
-      MessageSource messageSource) {
+      MessageSource messageSource,
+      UrgencyEvaluator urgencyEvaluator) {
     this.todoService = todoService;
     this.categoryService = categoryService;
     this.todoAttachmentService = todoAttachmentService;
     this.fileStorageService = fileStorageService;
     this.messageSource = messageSource;
+    this.urgencyEvaluator = urgencyEvaluator;
   }
 
   @GetMapping("/")
@@ -80,8 +87,25 @@ public class TodoController {
     Page<Todo> todoPage = todoService.findTodosPaged(
         scopeUserId, keyword, creator, categoryId, sort, direction, page, 10);
     List<Todo> todos = todoPage.getContent();
+    Map<Long, String> urgencyTokens = new HashMap<>();
+    Map<Long, String> urgencyLabels = new HashMap<>();
+    Map<Long, Long> urgencyRemainingSeconds = new HashMap<>();
+    for (Todo todo : todos) {
+      String dueDate = todo.getDeadline() == null ? null : todo.getDeadline().toString();
+      UrgencyResult result = urgencyEvaluator.evaluate(dueDate);
+      String token = result.getToken();
+      if (todo.isCompleted()) {
+        token = token + " muted";
+      }
+      urgencyTokens.put(todo.getId(), token);
+      urgencyLabels.put(todo.getId(), result.getLabel());
+      urgencyRemainingSeconds.put(todo.getId(), result.getRemainingSeconds());
+    }
     model.addAttribute("todos", todos);
     model.addAttribute("page", todoPage);
+    model.addAttribute("urgencyTokens", urgencyTokens);
+    model.addAttribute("urgencyLabels", urgencyLabels);
+    model.addAttribute("urgencyRemainingSeconds", urgencyRemainingSeconds);
     model.addAttribute("resultCount", todoPage.getTotalElements());
     model.addAttribute("pageSize", todoPage.getSize());
     model.addAttribute("pageNumber", todoPage.getNumber() + 1);
@@ -282,6 +306,7 @@ public class TodoController {
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
+      @RequestParam(name = "page", required = false) Integer page,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
@@ -290,7 +315,7 @@ public class TodoController {
     }
     todoService.cycleStatus(id, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, creator, categoryId, sort, direction, null);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, page);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
@@ -361,6 +386,7 @@ public class TodoController {
       @RequestParam(name = "categoryId", required = false) Long categoryId,
       @RequestParam(name = "sort", required = false) String sort,
       @RequestParam(name = "direction", required = false) String direction,
+      @RequestParam(name = "page", required = false) Integer page,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication) {
     Long scopeUserId = resolveScopeUserId(principal, authentication);
@@ -369,7 +395,7 @@ public class TodoController {
     }
     todoService.cyclePriority(id, scopeUserId);
     String redirect = "redirect:/todos";
-    String query = buildQuery(keyword, creator, categoryId, sort, direction, null);
+    String query = buildQuery(keyword, creator, categoryId, sort, direction, page);
     return query.isEmpty() ? redirect : redirect + "?" + query;
   }
 
