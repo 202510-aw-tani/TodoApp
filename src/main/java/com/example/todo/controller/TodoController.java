@@ -211,12 +211,14 @@ public class TodoController {
   @GetMapping("/todos/{id}")
   public String detail(
       @PathVariable("id") Long id,
+      @RequestParam(name = "returnTo", required = false) String returnTo,
       @AuthenticationPrincipal CustomUserPrincipal principal,
       Authentication authentication,
       Model model) {
     Todo todo = loadTodoForAccess(id, principal, authentication);
     model.addAttribute("todo", todo);
     model.addAttribute("attachments", todoAttachmentService.findByTodoId(todo.getId()));
+    model.addAttribute("returnTo", returnTo);
     return "detail";
   }
 

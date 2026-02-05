@@ -48,10 +48,14 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
+      text-decoration: none;
+      display: block;
+      cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .todo-chip:hover { filter: brightness(1.1); }
     .todo-more { color: var(--text-sub); font-size: 0.75em; margin-top: 4px; }
     .c0 { border-color: #33F6FF; background: rgba(51, 246, 255, 0.12); color: #C7FDFF; }
     .c1 { border-color: #FF3DCC; background: rgba(255, 61, 204, 0.12); color: #FFD1F2; }
@@ -593,6 +597,8 @@
 
       const url = `/api/calendar/events?from=${encodeURIComponent(toOffsetISOString(range.from))}&to=${encodeURIComponent(toOffsetISOString(range.to))}`;
 
+      const returnTo = window.location.pathname + window.location.search;
+
       fetch(url)
         .then((res) => {
           if (!res.ok) {
@@ -615,8 +621,9 @@
             const items = grouped.get(date) || [];
             const display = items.slice(0, maxPerDay);
             display.forEach((item) => {
-              const chip = document.createElement('div');
-              chip.className = `todo-chip ${extractColorClass(item.colorKey)}`;
+              const chip = document.createElement('a');
+              chip.className = `todo-chip ${extractColorClass(item.colorKey) || 'c0'}`;
+              chip.href = `/todos/${encodeURIComponent(item.id)}?returnTo=${encodeURIComponent(returnTo)}`;
               chip.textContent = item.title || '(no title)';
               cell.appendChild(chip);
             });

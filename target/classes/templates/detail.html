@@ -114,6 +114,7 @@
     </div>
 
     <div class="actions">
+      <a class="btn btn-secondary" th:if="${returnTo != null}" th:href="${returnTo}">カレンダーに戻る</a>
       <a class="btn btn-secondary" th:href="@{/todos}" th:text="#{nav.backToList}"></a>
       <a class="btn btn-secondary" th:href="@{/todos/{id}/edit(id=${todo.id})}" th:text="#{todo.action.edit}"></a>
     </div>
