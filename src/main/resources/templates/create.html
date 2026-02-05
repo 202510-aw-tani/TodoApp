@@ -50,7 +50,8 @@
         <td>
           <select th:field="*{categoryId}">
             <option value="" th:text="#{todo.label.unset}"></option>
-            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+            <option th:each="c : ${categories}" th:value="${c.id}"
+                    th:text="${c.name == '仕事' ? #messages.msg('category.work') : (c.name == '家庭' ? #messages.msg('category.home') : (c.name == '学習' ? #messages.msg('category.study') : c.name))}"></option>
           </select>
         </td>
       </tr>
