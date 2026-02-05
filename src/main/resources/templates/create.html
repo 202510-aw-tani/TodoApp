@@ -64,6 +64,17 @@
         </td>
       </tr>
       <tr>
+        <th th:text="#{todo.field.calendarColor}"></th>
+        <td>
+          <select th:field="*{calendarColor}">
+            <option value="" th:text="#{todo.label.unset}"></option>
+            <option th:each="c : ${calendarColors}"
+                    th:value="${c.key}"
+                    th:text="${c.label + ' (' + c.hex + ')'}"></option>
+          </select>
+        </td>
+      </tr>
+      <tr>
         <th th:text="#{todo.field.detail}"></th>
         <td>
           <textarea rows="5" cols="40" th:field="*{detail}"></textarea>

@@ -19,6 +19,7 @@ public class TodoForm {
   private String detail;
   private String priority;
   private Long categoryId;
+  private String calendarColor;
   private LocalDate deadline;
 
   public Long getId() {
@@ -67,6 +68,14 @@ public class TodoForm {
 
   public void setCategoryId(Long categoryId) {
     this.categoryId = categoryId;
+  }
+
+  public String getCalendarColor() {
+    return calendarColor;
+  }
+
+  public void setCalendarColor(String calendarColor) {
+    this.calendarColor = calendarColor;
   }
 
   public LocalDate getDeadline() {

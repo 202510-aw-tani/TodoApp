@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS todos (
   status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
   priority VARCHAR(20) NOT NULL DEFAULT 'LOW',
   category_id BIGINT,
+  calendar_color VARCHAR(20),
   deadline DATE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

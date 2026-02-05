@@ -11,6 +11,7 @@ import com.example.todo.service.TodoService;
 import com.example.todo.urgency.UrgencyEvaluator;
 import com.example.todo.urgency.UrgencyResult;
 import com.example.todo.calendar.CalendarCell;
+import com.example.todo.calendar.CalendarColor;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -143,6 +144,7 @@ public class TodoController {
     model.addAttribute("isEdit", false);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
+    addCalendarColors(model);
     return "create";
   }
 
@@ -155,10 +157,12 @@ public class TodoController {
       model.addAttribute("isEdit", todoForm.getId() != null);
       model.addAttribute("priorities", TodoPriority.values());
       model.addAttribute("categories", categoryService.findAll());
+      addCalendarColors(model);
       return "create";
     }
     model.addAttribute("isEdit", todoForm.getId() != null);
     model.addAttribute("categories", categoryService.findAll());
+    addCalendarColors(model);
     return "confirm";
   }
 
@@ -167,6 +171,7 @@ public class TodoController {
     model.addAttribute("isEdit", todoForm.getId() != null);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
+    addCalendarColors(model);
     return "create";
   }
 
@@ -182,6 +187,7 @@ public class TodoController {
       model.addAttribute("isEdit", todoForm.getId() != null);
       model.addAttribute("priorities", TodoPriority.values());
       model.addAttribute("categories", categoryService.findAll());
+      addCalendarColors(model);
       return "create";
     }
     Long userId = requireUserId(principal);
@@ -205,6 +211,7 @@ public class TodoController {
     Todo todo = loadTodoForAccess(id, principal, authentication);
     model.addAttribute("todoForm", toForm(todo));
     model.addAttribute("category", todo.getCategory());
+    addCalendarColors(model);
     return "complete";
   }
 
@@ -219,6 +226,7 @@ public class TodoController {
     model.addAttribute("todo", todo);
     model.addAttribute("attachments", todoAttachmentService.findByTodoId(todo.getId()));
     model.addAttribute("returnTo", returnTo);
+    addCalendarColors(model);
     return "detail";
   }
 
@@ -233,6 +241,7 @@ public class TodoController {
     model.addAttribute("isEdit", true);
     model.addAttribute("priorities", TodoPriority.values());
     model.addAttribute("categories", categoryService.findAll());
+    addCalendarColors(model);
     return "create";
   }
 
@@ -595,6 +604,7 @@ public class TodoController {
     form.setDetail(todo.getDetail());
     form.setPriority(todo.getPriority() == null ? null : todo.getPriority().name());
     form.setCategoryId(todo.getCategoryId());
+    form.setCalendarColor(todo.getCalendarColor());
     form.setDeadline(todo.getDeadline());
     return form;
   }
@@ -607,7 +617,12 @@ public class TodoController {
     todo.setDetail(form.getDetail());
     todo.setPriority(TodoPriority.from(form.getPriority()));
     todo.setCategoryId(form.getCategoryId());
+    todo.setCalendarColor(form.getCalendarColor());
     todo.setDeadline(form.getDeadline());
     return todo;
+  }
+
+  private void addCalendarColors(Model model) {
+    model.addAttribute("calendarColors", CalendarColor.values());
   }
 }

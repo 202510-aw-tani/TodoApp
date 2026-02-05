@@ -57,6 +57,13 @@
       text-overflow: ellipsis;
     }
     .todo-chip:hover { filter: brightness(1.1); }
+    .cal-cyan { border-color: #00F5FF !important; background: rgba(0, 245, 255, 0.12) !important; color: #D9FEFF !important; }
+    .cal-green { border-color: #39FF14 !important; background: rgba(57, 255, 20, 0.12) !important; color: #E3FFD8 !important; }
+    .cal-pink { border-color: #FF2D95 !important; background: rgba(255, 45, 149, 0.12) !important; color: #FFD5EA !important; }
+    .cal-purple { border-color: #B026FF !important; background: rgba(176, 38, 255, 0.12) !important; color: #EBD3FF !important; }
+    .cal-orange { border-color: #FF5F1F !important; background: rgba(255, 95, 31, 0.12) !important; color: #FFD9C6 !important; }
+    .cal-yellow { border-color: #F7FF00 !important; background: rgba(247, 255, 0, 0.12) !important; color: #FBFFD1 !important; }
+    .cal-blue { border-color: #1F51FF !important; background: rgba(31, 81, 255, 0.12) !important; color: #D6E1FF !important; }
     .todo-more { color: var(--text-sub); font-size: 0.75em; margin-top: 4px; }
     .c0 { border-color: #33F6FF !important; background: rgba(51, 246, 255, 0.12) !important; color: #C7FDFF !important; }
     .c1 { border-color: #FF3DCC !important; background: rgba(255, 61, 204, 0.12) !important; color: #FFD1F2 !important; }
@@ -642,12 +649,33 @@
         .catch(() => {});
 
       function resolveColorClass(item) {
+        const picked = extractPickedColorClass(item.colorKey);
+        if (picked) {
+          return picked;
+        }
         const fromKey = extractColorClass(item.colorKey);
         if (fromKey) {
           return fromKey;
         }
         const fromAssignee = extractColorClassFromAssignee(item.assigneeUserId);
         return fromAssignee || 'c0';
+      }
+
+      function extractPickedColorClass(colorKey) {
+        if (!colorKey) return '';
+        const match = String(colorKey).trim().match(/^pick:([A-Z]+)$/);
+        if (!match) return '';
+        const key = match[1].toUpperCase();
+        const map = {
+          CYAN: 'cal-cyan',
+          GREEN: 'cal-green',
+          PINK: 'cal-pink',
+          PURPLE: 'cal-purple',
+          ORANGE: 'cal-orange',
+          YELLOW: 'cal-yellow',
+          BLUE: 'cal-blue'
+        };
+        return map[key] || '';
       }
 
       function extractColorClass(colorKey) {

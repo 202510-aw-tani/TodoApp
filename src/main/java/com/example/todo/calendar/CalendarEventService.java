@@ -26,8 +26,7 @@ public class CalendarEventService {
         continue;
       }
       String assigneeId = resolveAssigneeId(todo);
-      int colorIndex = Math.floorMod(assigneeId.hashCode(), PALETTE_SIZE);
-      String colorKey = "assignee:" + assigneeId + ":c" + colorIndex;
+      String colorKey = resolveColorKey(todo, assigneeId);
       CalendarEventResponse response = new CalendarEventResponse(
           String.valueOf(todo.getId()),
           todo.getTitle(),
@@ -39,6 +38,17 @@ public class CalendarEventService {
       responses.add(response);
     }
     return responses;
+  }
+
+  private String resolveColorKey(Todo todo, String assigneeId) {
+    if (todo.getCalendarColor() != null && !todo.getCalendarColor().isBlank()) {
+      CalendarColor color = CalendarColor.fromKey(todo.getCalendarColor());
+      if (color != null) {
+        return "pick:" + color.getKey();
+      }
+    }
+    int colorIndex = Math.floorMod(assigneeId.hashCode(), PALETTE_SIZE);
+    return "assignee:" + assigneeId + ":c" + colorIndex;
   }
 
   private String resolveAssigneeId(Todo todo) {

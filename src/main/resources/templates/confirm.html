@@ -56,6 +56,15 @@
       <td th:text="${todoForm.deadline != null ? #temporals.format(todoForm.deadline, 'yyyy-MM-dd') : #messages.msg('todo.label.unset')}"></td>
     </tr>
     <tr>
+      <th th:text="#{todo.field.calendarColor}"></th>
+      <td>
+        <span th:if="${todoForm.calendarColor == null or todoForm.calendarColor.isBlank()}" th:text="#{todo.label.unset}"></span>
+        <span th:if="${todoForm.calendarColor != null and !todoForm.calendarColor.isBlank()}">
+          <span th:each="c : ${calendarColors}" th:if="${c.key == todoForm.calendarColor}" th:text="${c.label + ' (' + c.hex + ')'}"></span>
+        </span>
+      </td>
+    </tr>
+    <tr>
       <th th:text="#{todo.field.detail}"></th>
       <td th:text="${todoForm.detail}"></td>
     </tr>
@@ -80,6 +89,7 @@
       <input type="hidden" th:field="*{title}" />
       <input type="hidden" th:field="*{categoryId}" />
       <input type="hidden" th:field="*{deadline}" />
+      <input type="hidden" th:field="*{calendarColor}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
       <button type="submit" th:text="#{todo.action.submit}"></button>
@@ -92,6 +102,7 @@
       <input type="hidden" th:field="*{title}" />
       <input type="hidden" th:field="*{categoryId}" />
       <input type="hidden" th:field="*{deadline}" />
+      <input type="hidden" th:field="*{calendarColor}" />
       <input type="hidden" th:field="*{detail}" />
       <input type="hidden" th:field="*{priority}" />
       <button type="submit" th:text="#{todo.action.back}"></button>

@@ -67,6 +67,15 @@
         <td th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy-MM-dd') : #messages.msg('todo.label.unset')}"></td>
       </tr>
       <tr>
+        <th th:text="#{todo.field.calendarColor}"></th>
+        <td>
+          <span th:if="${todo.calendarColor == null or todo.calendarColor.isBlank()}" th:text="#{todo.label.unset}"></span>
+          <span th:if="${todo.calendarColor != null and !todo.calendarColor.isBlank()}">
+            <span th:each="c : ${calendarColors}" th:if="${c.key == todo.calendarColor}" th:text="${c.label + ' (' + c.hex + ')'}"></span>
+          </span>
+        </td>
+      </tr>
+      <tr>
         <th th:text="#{todo.field.status}"></th>
         <td>
           <span th:switch="${todo.status}">
