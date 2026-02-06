@@ -84,19 +84,19 @@
         <th th:text="#{todo.field.repeatDays}"></th>
         <td>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="SUN"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'SUN')}" />日</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'SUN')}" />日</label>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="MON"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'MON')}" />月</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'MON')}" />月</label>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="TUE"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'TUE')}" />火</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'TUE')}" />火</label>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="WED"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'WED')}" />水</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'WED')}" />水</label>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="THU"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'THU')}" />木</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'THU')}" />木</label>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="FRI"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'FRI')}" />金</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'FRI')}" />金</label>
           <label><input type="checkbox" name="repeatDaysOfWeek" value="SAT"
-                        th:checked="${#lists.contains(todoForm.repeatDaysOfWeek, 'SAT')}" />土</label>
+                        th:checked="${todoForm.repeatDaysOfWeek != null and #lists.contains(todoForm.repeatDaysOfWeek, 'SAT')}" />土</label>
         </td>
       </tr>
       <tr>

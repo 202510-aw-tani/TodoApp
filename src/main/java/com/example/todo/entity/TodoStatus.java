@@ -1,4 +1,4 @@
-﻿package com.example.todo.entity;
+package com.example.todo.entity;
 
 public enum TodoStatus {
   IN_PROGRESS,

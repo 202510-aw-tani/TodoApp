@@ -1,5 +1,6 @@
 package com.example.todo.controller;
 
+import com.example.todo.entity.Assignee;
 import com.example.todo.form.AssigneeForm;
 import com.example.todo.service.AssigneeService;
 import jakarta.validation.Valid;
@@ -43,14 +44,14 @@ public class AssigneeController {
       return "redirect:/assignees";
     }
     if (assigneeService.findByName(form.getName()) != null) {
-      redirectAttributes.addFlashAttribute("assigneeError", "同名の担当者が既に存在します。");
+      redirectAttributes.addFlashAttribute("assigneeError", "担当者名は既に存在します。");
       redirectAttributes.addFlashAttribute("assigneeForm", form);
       return "redirect:/assignees";
     }
     try {
       assigneeService.create(form.getName());
     } catch (DuplicateKeyException ex) {
-      redirectAttributes.addFlashAttribute("assigneeError", "同名の担当者が既に存在します。");
+      redirectAttributes.addFlashAttribute("assigneeError", "担当者名は既に存在します。");
       redirectAttributes.addFlashAttribute("assigneeForm", form);
     }
     return "redirect:/assignees";
@@ -63,18 +64,18 @@ public class AssigneeController {
       BindingResult bindingResult,
       RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
-      redirectAttributes.addFlashAttribute("assigneeEditError", "担当者名を確認してください。");
+      redirectAttributes.addFlashAttribute("assigneeEditError", "担当者名は既に存在します。");
       return "redirect:/assignees";
     }
     Assignee existing = assigneeService.findByName(form.getName());
     if (existing != null && !existing.getId().equals(id)) {
-      redirectAttributes.addFlashAttribute("assigneeEditError", "同名の担当者が既に存在します。");
+      redirectAttributes.addFlashAttribute("assigneeEditError", "担当者名は既に存在します。");
       return "redirect:/assignees";
     }
     try {
       assigneeService.update(id, form.getName());
     } catch (DuplicateKeyException ex) {
-      redirectAttributes.addFlashAttribute("assigneeEditError", "同名の担当者が既に存在します。");
+      redirectAttributes.addFlashAttribute("assigneeEditError", "担当者名は既に存在します。");
     }
     return "redirect:/assignees";
   }
